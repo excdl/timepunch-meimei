@@ -1589,7 +1589,7 @@
 const LIFF_ID     = "2008786085-L1CtKqqv";
 const CLOCK_API   = "https://script.google.com/macros/s/AKfycbxpbODLgft0nYYz_7MlaHfdnBOnbspE5BZKmM6GswDJOjM9BmpF8H7CcL90sR_B25zW/exec";
 const APPROVE_URL = "https://script.google.com/macros/s/AKfycbz1FavWzmy5sl8iFCRfp7ZHQ_3EdFhTw_M093XAtq8ISIn9jiWrujfgZjjqRZxorTdkLQ/exec";
-const LEAVE_API   = "https://script.google.com/macros/s/AKfycbyUbqs7NPfw_RkECLr-TqFmF1H-5Dvfcwv2ft1XrEDrhCsDqcMsCyfYMoLa-IMRG_o0/exec";
+const LEAVE_API   = "https://script.google.com/macros/s/AKfycby_mPviHVuT2CYId3C_DNyx3CBBjWxdrFOmZeJHvHAWq1DfVm3rv2IdRKftjrxBwBN-/exec";
 const MAKEUP_API  = CLOCK_API;
 const SALARY_API  = "https://script.google.com/macros/s/AKfycbzCGnlurATtmipIZBZepRwWzQeRTKOV5DqEdA4IjWHHGY-MT4fuQAZqUC729tLsYVD5/exec";
 
@@ -1675,7 +1675,12 @@ function switchMainTab(tab) {
   document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.main === tab));
   document.getElementById("appMain").scrollTop = 0;
 
-  if (tab === "leave") renderLeaveAll();
+  if (tab === "leave") {
+    renderLeaveAll();
+    if (userId && (!cachedLeaveRecords.length || leaveSyncError)) {
+      refreshLeaveData();
+    }
+  }
   if (tab === "makeup") {
     if (!makeupLoadedOnce && userId) loadMakeupAll();
   }
@@ -2211,6 +2216,7 @@ document.getElementById("btnApprove").onclick = () => { window.location.href = A
 let remainHours = 0;
 let currentLeaveSub = "home";
 let currentStatusFilter = "ALL";
+let leaveSyncError = "";
 let cachedLeaveRecords = JSON.parse(localStorage.getItem("cachedRecords") || "[]");
 let cachedEmpInfo = JSON.parse(localStorage.getItem("cachedEmpInfo") || "null");
 let cachedLeaveTypes = JSON.parse(localStorage.getItem("cachedLeaveTypes") || "[]");
@@ -2234,12 +2240,38 @@ function switchLeaveSub(sub) {
 
 async function refreshLeaveData() {
   if (!userId) return;
+  const ts = Date.now();
+  const fetchJsonNoCache = (url) =>
+    fetchWithTimeout(url, { cache: "no-store" }, 10000).then(r => r.json());
+
   try {
-    const res = await fetch(`${LEAVE_API}?action=initData&userId=${encodeURIComponent(userId)}`).then(r => r.json());
-    if (!res || res.success === false) return;
-    cachedEmpInfo = res.userInfo || { total: 0, remain: 0, used: 0 };
-    cachedLeaveRecords = res.leaveRecords || [];
-    cachedLeaveTypes = res.leaveTypes || [];
+    leaveSyncError = "";
+    const res = await fetchJsonNoCache(
+      `${LEAVE_API}?action=initData&userId=${encodeURIComponent(userId)}&_t=${ts}`
+    );
+
+    if (res && res.success !== false && Array.isArray(res.leaveRecords)) {
+      cachedEmpInfo = res.userInfo || { total: 0, remain: 0, used: 0 };
+      cachedLeaveRecords = res.leaveRecords;
+      if (Array.isArray(res.leaveTypes) && res.leaveTypes.length) {
+        cachedLeaveTypes = res.leaveTypes;
+      }
+    } else {
+      // 若後端尚未更新到 initData，自動退回舊版三支 API 同步資料
+      const [infoRes, recRes, typesRes] = await Promise.all([
+        fetchJsonNoCache(`${LEAVE_API}?action=getUserInfo&userId=${encodeURIComponent(userId)}&_t=${ts}`),
+        fetchJsonNoCache(`${LEAVE_API}?action=getLeaveRecords&userId=${encodeURIComponent(userId)}&_t=${ts}`),
+        fetchJsonNoCache(`${LEAVE_API}?action=getLeaveTypes&_t=${ts}`)
+      ]);
+      if (!Array.isArray(recRes)) {
+        throw new Error(res?.message || recRes?.message || "請假紀錄格式錯誤");
+      }
+      cachedEmpInfo = infoRes || { total: 0, remain: 0, used: 0 };
+      cachedLeaveRecords = recRes;
+      if (Array.isArray(typesRes) && typesRes.length) {
+        cachedLeaveTypes = typesRes;
+      }
+    }
 
     localStorage.setItem("cachedEmpInfo", JSON.stringify(cachedEmpInfo));
     localStorage.setItem("cachedRecords", JSON.stringify(cachedLeaveRecords));
@@ -2247,6 +2279,8 @@ async function refreshLeaveData() {
     renderLeaveAll();
   } catch (err) {
     console.warn("請假資料同步失敗:", err);
+    leaveSyncError = err?.message || "網路或系統連線異常";
+    renderLeaveAll();
   }
 }
 
@@ -2301,7 +2335,9 @@ function renderLeaveHome() {
   const sorted = getSortedLeaveRecordsWithIndex().slice(0, 3);
   document.getElementById("homeRecentList").innerHTML = sorted.length
     ? sorted.map(item => buildLeaveRecordCardHTML(item.rec, item.idx)).join("")
-    : `<div class="empty-box">目前尚無請假紀錄</div>`;
+    : (leaveSyncError
+        ? `<div class="empty-box" style="color:#b91c1c;">請假紀錄同步失敗：${escapeHtml(leaveSyncError)}<br><small>請點右上角「重整」再試</small></div>`
+        : `<div class="empty-box">目前尚無請假紀錄</div>`);
 }
 
 function renderLeaveRecordsPage() {
@@ -2346,13 +2382,17 @@ function renderLeaveRecordsPage() {
   document.getElementById("kpiPending").textContent = pendingCnt;
 
   const byType = {};
-  filtered.forEach(({ rec }) => { byType[rec.leaveType] = (byType[rec.leaveType] || 0) + (parseFloat(rec.rec?.leaveHours || rec.leaveHours) || 0); });
+  filtered.forEach(({ rec }) => {
+    byType[rec.leaveType] = (byType[rec.leaveType] || 0) + (parseFloat(rec.leaveHours) || 0);
+  });
   document.getElementById("typeStatsBar").innerHTML = Object.entries(byType)
     .map(([k, v]) => `<div class="type-stat-pill"><span>${escapeHtml(k)}</span><b>${Number(v.toFixed(2))}h</b></div>`).join("");
 
   const listEl = document.getElementById("recordsGroupedList");
   if (!filtered.length) {
-    listEl.innerHTML = `<div class="empty-box">找不到符合條件的請假紀錄</div>`;
+    listEl.innerHTML = leaveSyncError
+      ? `<div class="empty-box" style="color:#b91c1c;">請假紀錄同步失敗：${escapeHtml(leaveSyncError)}<br><small>請點右上角「重整」再試</small></div>`
+      : `<div class="empty-box">找不到符合條件的請假紀錄</div>`;
     return;
   }
 
@@ -2583,9 +2623,30 @@ document.getElementById("btnSubmitLeave").addEventListener("click", async () => 
     document.getElementById("leaveReason").value = "";
     calcCache.clear();
 
+    // 立即寫入前台快取並渲染，避免等待第二次 GET 時畫面空白
+    leaveSyncError = "";
+    if (Array.isArray(result.leaveRecords)) {
+      cachedLeaveRecords = result.leaveRecords;
+    } else {
+      const newRec = result.record || {
+        userName: userName,
+        leaveType: lType,
+        leaveReason: lReason,
+        startDate: normalizeDateSlash(sD),
+        startTime: normalizeTime(sT),
+        endDate: normalizeDateSlash(eD),
+        endTime: normalizeTime(eT),
+        leaveHours: result.leaveHours || calculatedHours,
+        signStatus: "未簽核"
+      };
+      cachedLeaveRecords = [newRec, ...cachedLeaveRecords];
+    }
+    localStorage.setItem("cachedRecords", JSON.stringify(cachedLeaveRecords));
+    renderLeaveAll();
+
     await Swal.fire({ icon: "success", title: "申請成功", text: `已登記 ${result.leaveHours || calculatedHours} 小時`, timer: 1400, showConfirmButton: false, customClass: { popup: "custom-swal-popup" } });
-    await refreshLeaveData();
     switchLeaveSub("records");
+    refreshLeaveData();
   } catch (err) {
     Swal.fire({ icon: "error", title: "網路連線異常", text: "請檢查網路狀態後再試", customClass: { popup: "custom-swal-popup" } });
   } finally {
@@ -3358,6 +3419,7 @@ bootstrap();
 </script>
 </body>
 </html>
+
 
 
 
