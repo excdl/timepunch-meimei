@@ -141,7 +141,7 @@
   .main-page.active { display: block; }
   @keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* ===== 通用大字卡片 ===== */
+  /* ===== 通用大字卡片與元件 ===== */
   .card {
     background: var(--card);
     border: 2px solid var(--border-soft);
@@ -163,6 +163,259 @@
     justify-content: space-between;
     gap: 8px;
   }
+
+  .sub-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: #ffffff;
+    padding: 8px;
+    border-radius: 16px;
+    border: 2px solid var(--border-soft);
+    margin-bottom: 16px;
+  }
+  .sub-nav-btn {
+    min-height: 50px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 19px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .sub-nav-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
+  }
+  .leave-subpage,
+  .makeup-subpage,
+  .salary-subpage { display: none; }
+  .leave-subpage.active,
+  .makeup-subpage.active,
+  .salary-subpage.active { display: block; }
+
+  .hero-card {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 10px 24px rgba(29, 78, 216, 0.28);
+    margin-bottom: 16px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .hero-badge {
+    background: rgba(255,255,255,0.22);
+    padding: 5px 14px;
+    border-radius: 99px;
+    font-size: 16px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .hero-num { font-size: 48px; font-weight: 800; margin: 12px 0 6px; word-break: break-word; }
+  .hero-num span { font-size: 22px; margin-left: 6px; font-weight: 700; }
+  .progress-track { height: 10px; background: rgba(255,255,255,0.26); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+  .progress-fill { height: 100%; background: #4ade80; border-radius: 99px; width: 0%; transition: width 0.4s ease; }
+  .hero-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 17px; font-weight: 700; margin-top: 12px; }
+
+  .action-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
+  .action-btn-card {
+    background: #ffffff;
+    border: 2px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .action-btn-card:active { transform: scale(0.985); }
+  .action-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .action-title { font-size: 22px; font-weight: 800; color: var(--text); }
+  .action-desc { font-size: 17px; font-weight: 600; color: var(--text-sub); margin-top: 4px; }
+
+  .notice-banner {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border: 2px solid #93c5fd;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.55;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .field { margin-bottom: 16px; min-width: 0; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 14px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--text);
+    background: #ffffff;
+    outline: none;
+    font-family: inherit;
+    min-height: 56px;
+  }
+  .field input[type="date"], .field input[type="time"] { -webkit-appearance: none; appearance: none; display: block; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+
+  .grid-1 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .grid-1 > div { min-width: 0; }
+
+  .reason-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .chip {
+    border: 2px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    border-radius: 99px;
+    padding: 10px 16px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip:active { background: var(--primary-light); color: var(--primary-dark); border-color: var(--primary); }
+
+  .summary-box {
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .summary-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 20px; margin-bottom: 10px; font-weight: 700; }
+  .summary-row:last-child { margin-bottom: 0; }
+  .summary-hours { font-size: 30px; font-weight: 800; color: var(--primary); }
+
+  .alert-inline { margin-top: 12px; padding: 14px; border-radius: 12px; font-size: 18px; font-weight: 800; display: none; line-height: 1.5; }
+  .alert-inline.error { display: block; background: var(--danger-bg); color: var(--danger); border: 2px solid #fca5a5; }
+  .alert-inline.info { display: block; background: var(--success-bg); color: var(--success); border: 2px solid #86efac; }
+
+  .big-submit-btn {
+    width: 100%;
+    min-height: 64px;
+    padding: 16px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 800;
+    box-shadow: 0 6px 16px rgba(21, 128, 61, 0.3);
+    cursor: pointer;
+  }
+  .big-submit-btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .kpi-card { background: #ffffff; border: 2px solid var(--border-soft); border-radius: 14px; padding: 14px 6px; text-align: center; }
+  .kpi-val { font-size: 25px; font-weight: 800; color: var(--text); word-break: break-word; }
+  .kpi-val.blue { color: var(--primary); }
+  .kpi-val.orange { color: var(--warning); }
+  .kpi-val.green { color: var(--success); }
+  .kpi-label { font-size: 16px; font-weight: 700; color: var(--text-sub); margin-top: 4px; }
+
+  .filter-box { background: #ffffff; border: 2px solid var(--border-soft); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  .search-input-wrap { position: relative; margin-bottom: 10px; }
+  .search-input-wrap input {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 12px 12px 44px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 20px;
+    background: #f8fafc;
+    color: var(--text);
+    outline: none;
+  }
+  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-sub); pointer-events: none; }
+  .filter-selects { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+  .filter-selects select {
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 700;
+    background: #ffffff;
+    color: var(--text);
+  }
+  .status-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .status-pill {
+    min-height: 46px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    border: 2px solid var(--border-soft);
+    background: #ffffff;
+    color: var(--text-sub);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .status-pill.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+  .month-group-title { font-size: 19px; font-weight: 800; color: var(--text-sub); margin: 16px 4px 10px; display: flex; justify-content: space-between; }
+
+  .rec-card {
+    background: #ffffff;
+    border: 2px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .rec-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; }
+  .rec-card.st-未簽核::before { background: var(--danger); }
+  .rec-card.st-簽核中::before { background: #d97706; }
+  .rec-card.st-已簽核::before { background: var(--success); }
+  .rec-card.st-上班::before { background: var(--primary); }
+  .rec-card.st-下班::before { background: var(--success); }
+  .rec-card.st-補打卡::before { background: #d97706; }
+
+  .rec-body { width: 100%; padding-left: 8px; }
+  .rec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .rec-type { font-size: 23px; font-weight: 800; }
+  .rec-hrs { font-size: 18px; font-weight: 800; color: var(--primary-dark); background: var(--primary-light); padding: 4px 12px; border-radius: 8px; }
+  .rec-date { font-size: 19px; font-weight: 700; color: var(--text); margin-bottom: 6px; line-height: 1.45; }
+  .rec-reason { font-size: 18px; color: var(--text-sub); line-height: 1.45; }
+
+  .badge { font-size: 17px; font-weight: 800; padding: 6px 14px; border-radius: 99px; align-self: flex-start; margin-left: 8px; }
+  .badge-未簽核 { background: var(--danger-bg); color: var(--danger); }
+  .badge-簽核中 { background: var(--warning-bg); color: var(--warning); }
+  .badge-已簽核 { background: var(--success-bg); color: var(--success); }
+  .badge-正常打卡 { background: var(--success-bg); color: var(--success); }
+  .badge-補打卡 { background: var(--warning-bg); color: var(--warning); }
 
   /* =========================================================
      分頁 1：打卡系統（專業人資打卡管理系統 - 大字版）
@@ -324,165 +577,8 @@
   }
 
   /* =========================================================
-     分頁 2：請假系統（大字版）
+     分頁 2：請假系統專用補充樣式
   ========================================================= */
-  .sub-nav {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    background: #ffffff;
-    padding: 8px;
-    border-radius: 16px;
-    border: 2px solid var(--border-soft);
-    margin-bottom: 16px;
-  }
-  .sub-nav-btn {
-    min-height: 50px;
-    border: none;
-    border-radius: 12px;
-    background: transparent;
-    color: var(--text-sub);
-    font-size: 19px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .sub-nav-btn.active {
-    background: var(--primary);
-    color: #ffffff;
-    box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
-  }
-  .leave-subpage { display: none; }
-  .leave-subpage.active { display: block; }
-
-  .hero-card {
-    background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
-    color: #ffffff;
-    border-radius: 20px;
-    padding: 22px;
-    box-shadow: 0 10px 24px rgba(29, 78, 216, 0.28);
-    margin-bottom: 16px;
-  }
-  .hero-top { display: flex; justify-content: space-between; align-items: center; font-size: 20px; font-weight: 800; }
-  .hero-badge { background: rgba(255,255,255,0.22); padding: 5px 14px; border-radius: 99px; font-size: 16px; }
-  .hero-num { font-size: 48px; font-weight: 800; margin: 12px 0 6px; }
-  .hero-num span { font-size: 22px; margin-left: 6px; font-weight: 700; }
-  .progress-track { height: 10px; background: rgba(255,255,255,0.26); border-radius: 99px; overflow: hidden; margin-top: 12px; }
-  .progress-fill { height: 100%; background: #4ade80; border-radius: 99px; width: 0%; transition: width 0.4s ease; }
-  .hero-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 17px; font-weight: 700; margin-top: 12px; }
-
-  .action-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
-  .action-btn-card {
-    background: #ffffff;
-    border: 2px solid var(--border-soft);
-    border-radius: 18px;
-    padding: 18px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    cursor: pointer;
-    text-align: left;
-  }
-  .action-btn-card:active { transform: scale(0.985); }
-  .action-icon {
-    width: 54px;
-    height: 54px;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .action-title { font-size: 22px; font-weight: 800; color: var(--text); }
-  .action-desc { font-size: 17px; font-weight: 600; color: var(--text-sub); margin-top: 4px; }
-
-  .notice-banner {
-    background: var(--primary-light);
-    color: var(--primary-dark);
-    border: 2px solid #93c5fd;
-    border-radius: 14px;
-    padding: 14px 16px;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.55;
-    margin-bottom: 16px;
-    display: flex;
-    gap: 10px;
-  }
-
-  .field { margin-bottom: 16px; min-width: 0; }
-  .field:last-child { margin-bottom: 0; }
-  .field label { display: block; font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
-  .field input, .field select, .field textarea {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    padding: 14px;
-    border: 2px solid var(--border);
-    border-radius: 12px;
-    font-size: 21px;
-    font-weight: 600;
-    color: var(--text);
-    background: #ffffff;
-    outline: none;
-    font-family: inherit;
-    min-height: 56px;
-  }
-  .field input[type="date"], .field input[type="time"] { -webkit-appearance: none; appearance: none; display: block; }
-  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
-
-  .grid-1 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .grid-1 > div { min-width: 0; }
-
-  .reason-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-  .chip {
-    border: 2px solid var(--border);
-    background: #f8fafc;
-    color: var(--text);
-    border-radius: 99px;
-    padding: 10px 16px;
-    font-size: 18px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .chip:active { background: var(--primary-light); color: var(--primary-dark); border-color: var(--primary); }
-
-  .summary-box {
-    background: #f8fafc;
-    border: 2px solid var(--border);
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 16px;
-  }
-  .summary-row { display: flex; justify-content: space-between; align-items: center; font-size: 20px; margin-bottom: 10px; font-weight: 700; }
-  .summary-row:last-child { margin-bottom: 0; }
-  .summary-hours { font-size: 30px; font-weight: 800; color: var(--primary); }
-
-  .alert-inline { margin-top: 12px; padding: 14px; border-radius: 12px; font-size: 18px; font-weight: 800; display: none; line-height: 1.5; }
-  .alert-inline.error { display: block; background: var(--danger-bg); color: var(--danger); border: 2px solid #fca5a5; }
-  .alert-inline.info { display: block; background: var(--success-bg); color: var(--success); border: 2px solid #86efac; }
-
-  .big-submit-btn {
-    width: 100%;
-    min-height: 64px;
-    padding: 16px;
-    border: none;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #16a34a, #15803d);
-    color: #ffffff;
-    font-size: 23px;
-    font-weight: 800;
-    box-shadow: 0 6px 16px rgba(21, 128, 61, 0.3);
-    cursor: pointer;
-  }
-  .big-submit-btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
-
-  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-  .kpi-card { background: #ffffff; border: 2px solid var(--border-soft); border-radius: 14px; padding: 14px 6px; text-align: center; }
-  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text); }
-  .kpi-val.blue { color: var(--primary); }
-  .kpi-val.orange { color: var(--warning); }
-  .kpi-label { font-size: 16px; font-weight: 700; color: var(--text-sub); margin-top: 4px; }
-
   .type-stats-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
   .type-stats-scroll::-webkit-scrollbar { display: none; }
   .type-stat-pill {
@@ -499,132 +595,76 @@
   }
   .type-stat-pill b { color: var(--primary); }
 
-  .filter-box { background: #ffffff; border: 2px solid var(--border-soft); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
-  .search-input-wrap { position: relative; margin-bottom: 10px; }
-  .search-input-wrap input {
-    width: 100%;
-    min-height: 52px;
-    padding: 12px 12px 12px 44px;
-    border: 2px solid var(--border);
-    border-radius: 12px;
-    font-size: 20px;
-    background: #f8fafc;
-    color: var(--text);
-    outline: none;
-  }
-  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-sub); pointer-events: none; }
-  .filter-selects { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
-  .filter-selects select {
-    width: 100%;
-    min-height: 52px;
-    padding: 10px 12px;
-    border: 2px solid var(--border);
-    border-radius: 12px;
-    font-size: 20px;
-    font-weight: 700;
-    background: #ffffff;
-    color: var(--text);
-  }
-  .status-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .status-pill {
-    min-height: 46px;
-    padding: 8px 4px;
-    border-radius: 10px;
-    border: 2px solid var(--border-soft);
-    background: #ffffff;
-    color: var(--text-sub);
-    font-size: 16px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .status-pill.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
-
-  .month-group-title { font-size: 19px; font-weight: 800; color: var(--text-sub); margin: 16px 4px 10px; display: flex; justify-content: space-between; }
-
-  .rec-card {
-    background: #ffffff;
-    border: 2px solid var(--border-soft);
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    position: relative;
-    overflow: hidden;
-    cursor: pointer;
-  }
-  .rec-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; }
-  .rec-card.st-未簽核::before { background: var(--danger); }
-  .rec-card.st-簽核中::before { background: #d97706; }
-  .rec-card.st-已簽核::before { background: var(--success); }
-
-  .rec-body { width: 100%; padding-left: 8px; }
-  .rec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
-  .rec-type { font-size: 23px; font-weight: 800; }
-  .rec-hrs { font-size: 18px; font-weight: 800; color: var(--primary-dark); background: var(--primary-light); padding: 4px 12px; border-radius: 8px; }
-  .rec-date { font-size: 19px; font-weight: 700; color: var(--text); margin-bottom: 6px; line-height: 1.45; }
-  .rec-reason { font-size: 18px; color: var(--text-sub); line-height: 1.45; }
-
-  .badge { font-size: 17px; font-weight: 800; padding: 6px 14px; border-radius: 99px; align-self: flex-start; margin-left: 8px; }
-  .badge-未簽核 { background: var(--danger-bg); color: var(--danger); }
-  .badge-簽核中 { background: var(--warning-bg); color: var(--warning); }
-  .badge-已簽核 { background: var(--success-bg); color: var(--success); }
-
   /* =========================================================
-     分頁 3：補打卡 / 考勤紀錄（大字版）
+     分頁 3：補打卡 / 考勤紀錄（3 子頁架構）
   ========================================================= */
-  .today-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; margin-bottom: 14px; }
-  .today-item {
-    background: #f8fafc;
-    border: 2px solid var(--border-soft);
-    border-radius: 14px;
-    padding: 14px 8px;
+  .hero-attendance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0 12px;
   }
-  .today-item .time { font-size: 32px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-  .today-item .label { font-size: 22px; font-weight: 800; color: var(--text-sub); margin-top: 4px; }
-  .todayMsg {
-    font-weight: 800;
-    font-size: 20px;
+  .hero-att-box {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+    padding: 12px 10px;
     text-align: center;
-    padding: 12px;
-    border-radius: 12px;
   }
-  .todayMsg.red { color: var(--danger); background: var(--danger-bg); }
-  .todayMsg.blue { color: var(--primary-dark); background: var(--primary-light); }
-  .todayMsg.green { color: var(--success); background: var(--success-bg); }
-
-  .makeup-header-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-  .btn-makeup-open {
-    min-height: 54px;
-    padding: 10px 24px;
-    border: none;
-    border-radius: 14px;
-    background: #16a34a;
+  .hero-att-time {
+    font-size: 32px;
+    font-weight: 800;
     color: #ffffff;
-    font-size: 21px;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-att-label {
+    font-size: 17px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.9);
+    margin-top: 4px;
+  }
+  .hero-status-pill {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 19px;
+    font-weight: 800;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--primary-dark);
+  }
+  .hero-status-pill.red { background: #fee2e2; color: #b91c1c; }
+  .hero-status-pill.blue { background: #dbeafe; color: #1e40af; }
+  .hero-status-pill.green { background: #dcfce7; color: #15803d; }
+
+  .makeup-type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .makeup-type-btn {
+    min-height: 60px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: #f8fafc;
+    color: var(--text);
+    font-size: 22px;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
-    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .makeup-type-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
   }
 
-  .makeup-filter-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
   .makeup-date-pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
+    margin-bottom: 10px;
   }
   .makeup-date-pair input[type="date"] {
     width: 100%;
@@ -642,113 +682,157 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
+    margin-bottom: 12px;
   }
   .btn-query {
-    min-height: 52px;
+    min-height: 50px;
     border: none;
     border-radius: 12px;
     background: var(--primary);
     color: #ffffff;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 800;
     cursor: pointer;
   }
   .btn-clear {
-    min-height: 52px;
+    min-height: 50px;
     border: none;
     border-radius: 12px;
     background: #d97706;
     color: #ffffff;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 800;
     cursor: pointer;
   }
 
-  .att-record-item {
-    background: #f8fafc;
-    border: 2px solid var(--border-soft);
-    border-left: 6px solid var(--primary);
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-  }
-  .att-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .att-datetime { font-size: 19px; font-weight: 800; color: var(--text); }
-  .att-loc { font-size: 17px; font-weight: 600; color: var(--text-sub); }
-  .att-makeup-note { font-size: 17px; font-weight: 800; color: var(--danger); }
-  .att-status { font-size: 26px; font-weight: 800; color: var(--primary-dark); flex-shrink: 0; }
-
   /* =========================================================
-     分頁 4：薪資查詢（大字版）
+     分頁 4：薪資查詢（驗證卡片＋解鎖後 3 子頁架構）
   ========================================================= */
-  .salary-login-card {
-    background: #ffffff;
-    border: 2px solid var(--border-soft);
-    border-radius: 20px;
-    padding: 24px 18px;
-    text-align: center;
+  .password-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
   }
-  .salary-main-title { font-size: 30px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
-  .salary-greeting { font-size: 22px; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; }
-  .salary-date { font-size: 18px; font-weight: 700; color: var(--text-sub); margin-bottom: 20px; }
-
-  .salary-code-box { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
-  .salary-code-box input[type="password"] {
+  .password-input-wrap input {
     width: 100%;
     height: 62px;
     font-size: 24px;
     font-weight: 700;
-    padding: 12px 16px;
+    padding: 12px 58px 12px 16px;
     border: 2px solid var(--border);
     border-radius: 14px;
     text-align: center;
     letter-spacing: 3px;
-  }
-  .salary-query-btn {
-    width: 100%;
-    height: 64px;
-    font-size: 24px;
-    font-weight: 800;
-    background: #16a34a;
-    color: #ffffff;
-    border: none;
-    border-radius: 14px;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
-  }
-  .salary-query-btn:disabled { background: #94a3b8; box-shadow: none; }
-
-  .salary-card {
     background: #ffffff;
-    border: 2px solid var(--border-soft);
-    border-radius: 18px;
-    padding: 20px 16px;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    color: var(--text);
+    outline: none;
   }
-  .salary-card-title { font-size: 28px; text-align: center; font-weight: 800; margin-bottom: 16px; color: var(--text); }
-  .salary-info { font-size: 21px; font-weight: 700; line-height: 1.85; margin-bottom: 16px; background: #f8fafc; padding: 14px; border-radius: 12px; border: 1.5px solid var(--border-soft); }
-  .salary-table { width: 100%; border-collapse: collapse; font-size: 20px; margin-bottom: 14px; }
-  .salary-table td { border: 1.5px solid #cbd5e1; padding: 12px 10px; word-break: break-word; font-weight: 600; }
-  .table-head td { background: #e2e8f0; font-weight: 800; text-align: center; font-size: 20px; }
-  .subtotal td { font-weight: 800; background: #f8fafc; }
-  .final-total { margin-top: 16px; font-size: 30px; font-weight: 800; text-align: right; color: var(--success); background: var(--success-bg); padding: 14px; border-radius: 12px; }
-  .salary-note { margin-top: 16px; font-size: 18px; font-weight: 600; color: var(--text-sub); line-height: 1.7; }
+  .password-input-wrap input:focus { border-color: var(--primary); }
+  .pwd-toggle-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 46px;
+    border: none;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: var(--text-sub);
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .pwd-toggle-btn:active { background: #e2e8f0; }
+
+  .salary-mask-btn {
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .salary-mask-btn:active { background: rgba(255, 255, 255, 0.3); }
+
+  .salary-detail-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .salary-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1.5px solid #e2e8f0;
+    font-size: 20px;
+  }
+  .salary-detail-row:last-child { border-bottom: none; }
+  .salary-detail-row .s-label { color: var(--text-sub); font-weight: 700; }
+  .salary-detail-row .s-val { font-weight: 800; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+  .salary-detail-row .s-val.add { color: var(--success); }
+  .salary-detail-row .s-val.minus { color: var(--danger); }
+
+  .salary-subtotal-bar {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1.5px solid var(--border-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 21px;
+    font-weight: 800;
+  }
+
+  .final-total {
+    margin-bottom: 16px;
+    font-size: 28px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--success);
+    background: var(--success-bg);
+    border: 2px solid #86efac;
+    padding: 18px 16px;
+    border-radius: 16px;
+  }
+
+  .salary-note-group {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid #e2e8f0;
+  }
+  .salary-note-group:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .salary-note-title { font-size: 19px; font-weight: 800; color: var(--primary-dark); margin-bottom: 6px; }
+  .salary-note-body { font-size: 19px; font-weight: 600; color: var(--text); line-height: 1.7; }
+
   .salary-reset-btn {
     width: 100%;
-    min-height: 54px;
-    margin-top: 18px;
+    min-height: 56px;
+    margin-top: 6px;
     border: 2px solid var(--border);
-    background: #f8fafc;
+    background: #ffffff;
     color: var(--text);
-    border-radius: 12px;
+    border-radius: 14px;
     font-size: 20px;
     font-weight: 800;
     cursor: pointer;
   }
+  .salary-reset-btn:active { background: #f1f5f9; }
 
   /* ===== 底部 4 分頁導覽列 ===== */
   .bottom-nav {
@@ -784,7 +868,7 @@
     color: var(--primary);
     background: #eff6ff;
   }
-  .nav-tab.active::top, .nav-tab.active::after {
+  .nav-tab.active::after {
     content: "";
     position: absolute;
     top: 0;
@@ -811,7 +895,7 @@
     display: none;
   }
 
-  /* ===== 請假明細 Bottom Sheet ===== */
+  /* ===== 明細 Bottom Sheet ===== */
   .modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
   .modal-backdrop.open { display: flex; }
   .detail-sheet {
@@ -1086,37 +1170,170 @@
       </div>
     </section>
 
-    <!-- ==================== 頁面 3：補打卡 / 考勤紀錄 ==================== -->
+    <!-- ==================== 頁面 3：補打卡 / 考勤紀錄（3 子頁架構） ==================== -->
     <section id="main-makeup" class="main-page">
-      <div class="card">
-        <h3 class="section-heading">今日考勤狀態</h3>
-        <div class="today-grid">
-          <div class="today-item">
-            <div id="todayStart" class="time">--</div>
-            <div class="label">上班</div>
-          </div>
-          <div class="today-item">
-            <div id="todayEnd" class="time">--</div>
-            <div class="label">下班</div>
-          </div>
-        </div>
-        <div id="todayMsg" class="todayMsg blue">載入中...</div>
+      <div class="sub-nav">
+        <button type="button" class="sub-nav-btn active" data-sub="home" onclick="switchMakeupSub('home')">考勤總覽</button>
+        <button type="button" class="sub-nav-btn" data-sub="apply" onclick="switchMakeupSub('apply')">我要補卡</button>
+        <button type="button" class="sub-nav-btn" data-sub="records" onclick="switchMakeupSub('records')">打卡紀錄</button>
       </div>
 
-      <div class="card">
-        <div class="makeup-header-row">
-          <h3 class="section-heading" style="margin-bottom:0;">打卡紀錄查詢</h3>
-          <button type="button" id="btnMakeupModal" class="btn-makeup-open">📝 忘刷補打</button>
+      <!-- 補打卡子頁 1：考勤總覽 -->
+      <div id="makeup-sub-home" class="makeup-subpage active">
+        <div class="hero-card">
+          <div class="hero-top">
+            <span>今日考勤狀態</span>
+            <span class="hero-badge" id="todayAttDateBadge">今日</span>
+          </div>
+          <div class="hero-attendance-grid">
+            <div class="hero-att-box">
+              <div class="hero-att-time" id="todayStart">--</div>
+              <div class="hero-att-label">上班打卡</div>
+            </div>
+            <div class="hero-att-box">
+              <div class="hero-att-time" id="todayEnd">--</div>
+              <div class="hero-att-label">下班打卡</div>
+            </div>
+          </div>
+          <div id="todayMsg" class="hero-status-pill blue">載入中...</div>
         </div>
 
-        <div class="makeup-filter-grid">
+        <div class="action-grid">
+          <button type="button" class="action-btn-card" onclick="switchMakeupSub('apply')">
+            <div class="action-icon" style="background:#dcfce7;color:#15803d;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="action-title">我要補打卡</div>
+              <div class="action-desc">忘刷補登上班或下班紀錄</div>
+            </div>
+          </button>
+
+          <button type="button" class="action-btn-card" onclick="switchMakeupSub('records')">
+            <div class="action-icon" style="background:#dbeafe;color:#1d4ed8;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </div>
+            <div>
+              <div class="action-title">查看打卡紀錄</div>
+              <div class="action-desc">區間查詢與考勤明細檢視</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="section-heading">
+          <span>最近考勤動態</span>
+          <button type="button" class="refresh-hint-btn" onclick="switchMakeupSub('records')">看全部 ›</button>
+        </div>
+        <div id="makeupRecentList"><div class="records-empty">載入中...</div></div>
+      </div>
+
+      <!-- 補打卡子頁 2：我要補卡 -->
+      <div id="makeup-sub-apply" class="makeup-subpage">
+        <div class="notice-banner">
+          <span>ℹ️</span>
+          <span>補打卡僅供忘刷時補登使用，補卡日期不可超過今日，送出後將記錄補卡原因供人資／主管查核。</span>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <label>補卡類別</label>
+            <div class="makeup-type-grid" id="makeupStatusGroup">
+              <button type="button" class="makeup-type-btn active" data-type="上班" onclick="selectMakeupStatus('上班')">☀️ 上班補卡</button>
+              <button type="button" class="makeup-type-btn" data-type="下班" onclick="selectMakeupStatus('下班')">🌙 下班補卡</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="makeupReason">補打卡原因</label>
+            <textarea id="makeupReason" rows="2" placeholder="請簡述補打卡原因（可點下方按鈕快填）"></textarea>
+            <div class="reason-chips">
+              <button type="button" class="chip" onclick="fillMakeupReason('忘記打卡')">忘記打卡</button>
+              <button type="button" class="chip" onclick="fillMakeupReason('忘記帶手機')">忘記帶手機</button>
+              <button type="button" class="chip" onclick="fillMakeupReason('定位/網路異常')">定位/網路異常</button>
+              <button type="button" class="chip" onclick="fillMakeupReason('外出公出')">外出公出</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="field grid-1">
+            <div>
+              <label for="makeupDate">補打卡日期</label>
+              <input type="date" id="makeupDate">
+            </div>
+            <div>
+              <label for="makeupTime">補打卡時間</label>
+              <input type="time" id="makeupTime" value="09:00">
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>補卡類別</span>
+            <span id="previewMakeupStatus" style="color:var(--primary);font-weight:800;">上班</span>
+          </div>
+          <div class="summary-row">
+            <span>補卡時間</span>
+            <span id="previewMakeupDateTime" style="font-weight:800;">--</span>
+          </div>
+          <div class="summary-row">
+            <span>補卡原因</span>
+            <span id="previewMakeupReason" style="color:var(--text-sub);text-align:right;word-break:break-word;">未填寫</span>
+          </div>
+          <div id="makeupApplyAlert" class="alert-inline"></div>
+        </div>
+
+        <button type="button" class="big-submit-btn" id="btnSubmitMakeup">確認送出補打卡申請</button>
+      </div>
+
+      <!-- 補打卡子頁 3：打卡紀錄 -->
+      <div id="makeup-sub-records" class="makeup-subpage">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val" id="makeupKpiTotal">0</div>
+            <div class="kpi-label">篩選筆數</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val blue" id="makeupKpiStart">0</div>
+            <div class="kpi-label">上班次數</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val orange" id="makeupKpiMakeup">0</div>
+            <div class="kpi-label">補打卡數</div>
+          </div>
+        </div>
+
+        <div class="filter-box">
+          <div class="search-input-wrap">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="makeupSearch" placeholder="搜尋日期、地點或補卡原因...">
+          </div>
+
           <div class="makeup-date-pair">
             <input type="date" id="makeupStartDate" aria-label="開始日期">
             <input type="date" id="makeupEndDate" aria-label="結束日期">
           </div>
           <div class="makeup-btn-pair">
-            <button type="button" id="btnMakeupSearch" class="btn-query">查詢紀錄</button>
+            <button type="button" id="btnMakeupSearch" class="btn-query">查詢區間</button>
             <button type="button" id="btnMakeupClear" class="btn-clear">清除條件</button>
+          </div>
+
+          <div class="status-pills" id="makeupStatusPills">
+            <button type="button" class="status-pill active" data-status="ALL">全部</button>
+            <button type="button" class="status-pill" data-status="上班">上班</button>
+            <button type="button" class="status-pill" data-status="下班">下班</button>
+            <button type="button" class="status-pill" data-status="補打卡">補打卡</button>
           </div>
         </div>
 
@@ -1126,22 +1343,128 @@
       </div>
     </section>
 
-    <!-- ==================== 頁面 4：薪資查詢 ==================== -->
+    <!-- ==================== 頁面 4：薪資查詢（驗證＋解鎖後 3 子頁架構） ==================== -->
     <section id="main-salary" class="main-page">
-      <div class="salary-login-card" id="salaryLoginCard">
-        <div class="salary-main-title">💰 員工薪資查詢</div>
-        <div id="salaryGreeting" class="salary-greeting">讀取身分中...</div>
-        <div id="salaryDateDisplay" class="salary-date"></div>
 
-        <div class="salary-code-box" id="salaryCodeBox" style="display:none;">
-          <input type="password" id="salaryUid" placeholder="請輸入查詢代碼">
-          <button type="button" class="salary-query-btn" id="salaryQueryBtn" onclick="querySalary()">查詢薪資明細</button>
+      <!-- 驗證畫面 -->
+      <div id="salaryLoginView">
+        <div class="hero-card">
+          <div class="hero-top">
+            <span>💰 員工薪資查詢</span>
+            <span class="hero-badge">🔒 隱私保護</span>
+          </div>
+          <div style="font-size:24px;font-weight:800;margin-top:14px;" id="salaryGreeting">讀取身分中...</div>
+          <div style="font-size:18px;font-weight:700;opacity:0.9;margin-top:6px;" id="salaryDateDisplay"></div>
+          <div style="font-size:17px;font-weight:600;opacity:0.88;margin-top:12px;line-height:1.5;">
+            為保護您的個人薪資隱私，請輸入專屬查詢代碼以檢視當期薪資明細。
+          </div>
         </div>
 
-        <div id="salaryPrecheckMsg" style="margin-top:16px;font-size:20px;font-weight:700;color:var(--text-sub);"></div>
+        <div class="card">
+          <div id="salaryCodeBox" style="display:none;">
+            <div class="field">
+              <label for="salaryUid">查詢代碼</label>
+              <div class="password-input-wrap">
+                <input type="password" id="salaryUid" placeholder="請輸入查詢代碼" autocomplete="off">
+                <button type="button" class="pwd-toggle-btn" id="btnToggleSalaryPwd" onclick="toggleSalaryPwdVisibility()" aria-label="切換顯示代碼">👁️</button>
+              </div>
+            </div>
+            <button type="button" class="big-submit-btn" id="salaryQueryBtn" onclick="querySalary()">解鎖查詢薪資明細</button>
+          </div>
+
+          <div id="salaryPrecheckMsg" style="font-size:20px;font-weight:800;color:var(--text-sub);text-align:center;padding:8px 0;">檢查薪資資料中...</div>
+        </div>
       </div>
 
-      <div id="salaryResult" style="margin-top:16px;"></div>
+      <!-- 解鎖後 App 介面 -->
+      <div id="salaryAppView" style="display:none;">
+        <div class="sub-nav">
+          <button type="button" class="sub-nav-btn active" data-sub="home" onclick="switchSalarySub('home')">薪資總覽</button>
+          <button type="button" class="sub-nav-btn" data-sub="detail" onclick="switchSalarySub('detail')">薪資明細</button>
+          <button type="button" class="sub-nav-btn" data-sub="notes" onclick="switchSalarySub('notes')">加扣說明</button>
+        </div>
+
+        <!-- 薪資子頁 1：薪資總覽 -->
+        <div id="salary-sub-home" class="salary-subpage active">
+          <div class="hero-card">
+            <div class="hero-top">
+              <span id="salaryHeroMonth">當期實發金額</span>
+              <button type="button" class="salary-mask-btn" id="btnSalaryMask" onclick="toggleSalaryMask()">
+                <span>👁️ 隱藏金額</span>
+              </button>
+            </div>
+            <div class="hero-num" id="salaryHeroNet">--</div>
+            <div class="progress-track">
+              <div class="progress-fill" id="salaryHeroProgress"></div>
+            </div>
+            <div class="hero-footer">
+              <span id="salaryHeroRatio">實發比例：--%</span>
+              <span id="salaryHeroEmp">員工：--</span>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-val" id="salaryKpiBase">--</div>
+              <div class="kpi-label">應發薪資</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-val blue" id="salaryKpiAdd">--</div>
+              <div class="kpi-label">加項總額</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-val orange" id="salaryKpiMinus">--</div>
+              <div class="kpi-label">減項總額</div>
+            </div>
+          </div>
+
+          <div class="action-grid">
+            <button type="button" class="action-btn-card" onclick="switchSalarySub('detail')">
+              <div class="action-icon" style="background:#dbeafe;color:#1d4ed8;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+              </div>
+              <div>
+                <div class="action-title">查看薪資明細</div>
+                <div class="action-desc">應發薪資、加項與減項逐筆卡片</div>
+              </div>
+            </button>
+
+            <button type="button" class="action-btn-card" onclick="switchSalarySub('notes')">
+              <div class="action-icon" style="background:#fef3c7;color:#b45309;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="16" x2="12" y2="12"/>
+                  <line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+              </div>
+              <div>
+                <div class="action-title">查看加扣說明</div>
+                <div class="action-desc">加扣款項目備註與發薪日資訊</div>
+              </div>
+            </button>
+          </div>
+
+          <button type="button" class="salary-reset-btn" onclick="resetSalaryView()">🔒 隱藏明細 / 重新查詢</button>
+        </div>
+
+        <!-- 薪資子頁 2：薪資明細 -->
+        <div id="salary-sub-detail" class="salary-subpage">
+          <div id="salaryDetailCards"></div>
+          <button type="button" class="salary-reset-btn" onclick="resetSalaryView()">🔒 隱藏明細 / 重新查詢</button>
+        </div>
+
+        <!-- 薪資子頁 3：加扣說明 -->
+        <div id="salary-sub-notes" class="salary-subpage">
+          <div id="salaryNotesCards"></div>
+          <button type="button" class="salary-reset-btn" onclick="resetSalaryView()">🔒 隱藏明細 / 重新查詢</button>
+        </div>
+      </div>
+
     </section>
 
   </main>
@@ -1199,13 +1522,34 @@
     </div>
   </div>
 
+  <!-- 考勤紀錄明細 Bottom Sheet -->
+  <div class="modal-backdrop" id="makeupDetailModal" onclick="if(event.target===this) closeMakeupDetail()">
+    <div class="detail-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:24px;font-weight:800;" id="mDetailTitle">考勤明細</h3>
+        <span class="badge" id="mDetailBadge">--</span>
+      </div>
+      <div class="detail-table">
+        <div class="detail-row"><span>員工姓名</span><span id="mdName">--</span></div>
+        <div class="detail-row"><span>打卡類別</span><span id="mdStatus">--</span></div>
+        <div class="detail-row"><span>打卡日期</span><span id="mdDate">--</span></div>
+        <div class="detail-row"><span>打卡時間</span><span id="mdTime" style="color:var(--primary);">--</span></div>
+        <div class="detail-row"><span>打卡地點</span><span id="mdCompany">--</span></div>
+        <div class="detail-row"><span>補打卡標記</span><span id="mdMakeup">--</span></div>
+        <div class="detail-row"><span>補打卡原因</span><span id="mdReason">--</span></div>
+      </div>
+      <button type="button" class="close-detail-btn" onclick="closeMakeupDetail()">關閉明細</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
 /* =========================================================
    統一 API 與 LIFF 設定
 ========================================================= */
-const LIFF_ID     = "2008786085-L1CtKqqv"; // 統一入口 LIFF ID（預設使用專業打卡系統之 LIFF ID）
+const LIFF_ID     = "2008786085-L1CtKqqv";
 const CLOCK_API   = "https://script.google.com/macros/s/AKfycbxpbODLgft0nYYz_7MlaHfdnBOnbspE5BZKmM6GswDJOjM9BmpF8H7CcL90sR_B25zW/exec";
 const APPROVE_URL = "https://script.google.com/macros/s/AKfycbz1FavWzmy5sl8iFCRfp7ZHQ_3EdFhTw_M093XAtq8ISIn9jiWrujfgZjjqRZxorTdkLQ/exec";
 const LEAVE_API   = "https://script.google.com/macros/s/AKfycbyUbqs7NPfw_RkECLr-TqFmF1H-5Dvfcwv2ft1XrEDrhCsDqcMsCyfYMoLa-IMRG_o0/exec";
@@ -1218,7 +1562,7 @@ const STATIC_CACHE_KEY = "smart_clock_static_v1";
 fetch(`${CLOCK_API}?ping=1`, { cache: "no-store" }).catch(() => {});
 
 /* =========================================================
-   全域共用狀態
+   全域共用狀態與工具函式
 ========================================================= */
 let userId = "", userName = "";
 let currentMainTab = "clock";
@@ -1249,6 +1593,19 @@ function getTodayString() {
 
 function toLocalDateInput(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function normalizeTime(t) {
+  if (!t) return "00:00";
+  const parts = String(t).split(":").map(p => p.padStart(2, "0"));
+  return `${parts[0]}:${(parts[1] || "00").slice(0, 2)}`;
+}
+function normalizeDateSlash(d) { return String(d || "").replace(/-/g, "/"); }
+function parseDateTime(dateStr, timeStr) {
+  const clean = normalizeDateSlash(dateStr).split("/");
+  const [hh, mm] = normalizeTime(timeStr).split(":");
+  if (clean.length !== 3) return new Date(NaN);
+  return new Date(Number(clean[0]), Number(clean[1]) - 1, Number(clean[2]), Number(hh), Number(mm));
 }
 
 /* =========================================================
@@ -1302,7 +1659,11 @@ document.getElementById("btnGlobalRefresh").addEventListener("click", async () =
     } else if (currentMainTab === "makeup") {
       await loadMakeupAll();
     } else if (currentMainTab === "salary") {
-      await checkSalaryAccess();
+      if (salaryUnlocked && lastSalaryUid) {
+        await querySalary(true);
+      } else {
+        await checkSalaryAccess();
+      }
     }
   } finally {
     icon.classList.remove("spin");
@@ -1310,7 +1671,7 @@ document.getElementById("btnGlobalRefresh").addEventListener("click", async () =
 });
 
 /* =========================================================
-   模組一：專業人資打卡管理系統（完全移植第 5 份邏輯）
+   模組一：專業人資打卡管理系統
 ========================================================= */
 let dataReady = false;
 let statusLoaded = false;
@@ -1331,7 +1692,6 @@ const btnEnd = document.getElementById("btnEnd");
 const statusInfo = document.getElementById("statusInfo");
 const todayRecordsEl = document.getElementById("todayRecords");
 
-// 讀取本地靜態快取
 try {
   const rawStatic = localStorage.getItem(STATIC_CACHE_KEY);
   if (rawStatic) {
@@ -1777,8 +2137,7 @@ async function clockInOut(status) {
     const detailHtml = `<div style="font-size:20px;margin-top:8px;">時間：<strong>${escapeHtml(record.date)} ${escapeHtml(record.time)}</strong><br>位置：<strong>${escapeHtml(record.company)}</strong></div>`;
     await showClockResultAndSendMsg(data.message || "打卡完成", iconType, detailHtml, record);
 
-    // 順便更新補打卡分頁之今日考勤狀態
-    if (makeupLoadedOnce) loadMakeupToday();
+    if (makeupLoadedOnce) loadMakeupAll();
   } catch (err) {
     console.warn("打卡逾時或網路中斷，啟動 Fallback 機制:", err);
     const now = new Date();
@@ -1826,24 +2185,11 @@ let calcTimer = null, calcController = null;
 let isCalculating = false, isSubmittingLeave = false, calculatedHours = 0;
 const calcCache = new Map();
 
-function normalizeTime(t) {
-  if (!t) return "00:00";
-  const parts = String(t).split(":").map(p => p.padStart(2, "0"));
-  return `${parts[0]}:${(parts[1] || "00").slice(0, 2)}`;
-}
-function normalizeDateSlash(d) { return String(d || "").replace(/-/g, "/"); }
-function parseDateTime(dateStr, timeStr) {
-  const clean = normalizeDateSlash(dateStr).split("/");
-  const [hh, mm] = normalizeTime(timeStr).split(":");
-  if (clean.length !== 3) return new Date(NaN);
-  return new Date(Number(clean[0]), Number(clean[1]) - 1, Number(clean[2]), Number(hh), Number(mm));
-}
-
 function switchLeaveSub(sub) {
   currentLeaveSub = sub;
   document.querySelectorAll(".leave-subpage").forEach(el => el.classList.remove("active"));
   document.getElementById(`leave-sub-${sub}`).classList.add("active");
-  document.querySelectorAll(".sub-nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.sub === sub));
+  document.querySelectorAll("#main-leave .sub-nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.sub === sub));
   document.getElementById("appMain").scrollTop = 0;
   if (sub === "apply") ensureApplyDefaults();
   if (sub === "records") renderLeaveRecordsPage();
@@ -2143,7 +2489,7 @@ document.getElementById("statusPills").addEventListener("click", (e) => {
   const btn = e.target.closest(".status-pill");
   if (!btn) return;
   currentStatusFilter = btn.dataset.status;
-  document.querySelectorAll(".status-pill").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll("#statusPills .status-pill").forEach(p => p.classList.remove("active"));
   btn.classList.add("active");
   renderLeaveRecordsPage();
 });
@@ -2213,18 +2559,93 @@ document.getElementById("btnSubmitLeave").addEventListener("click", async () => 
 });
 
 /* =========================================================
-   模組三：補打卡 / 考勤紀錄
+   模組三：補打卡 / 考勤紀錄（3 子頁架構）
 ========================================================= */
 let makeupLoadedOnce = false;
+let currentMakeupSub = "home";
+let currentMakeupStatusFilter = "ALL";
+let selectedMakeupStatus = "上班";
+let cachedMakeupRecords = [];
+let isSubmittingMakeup = false;
 
 function initMakeupDateRange() {
   const now = new Date();
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-  document.getElementById("makeupStartDate").value = toLocalDateInput(yesterday);
+  const past14 = new Date(now);
+  past14.setDate(now.getDate() - 14);
+  document.getElementById("makeupStartDate").value = toLocalDateInput(past14);
   document.getElementById("makeupEndDate").value = toLocalDateInput(now);
+  document.getElementById("todayAttDateBadge").textContent = getTodayString();
 }
 initMakeupDateRange();
+
+function switchMakeupSub(sub) {
+  currentMakeupSub = sub;
+  document.querySelectorAll(".makeup-subpage").forEach(el => el.classList.remove("active"));
+  document.getElementById(`makeup-sub-${sub}`).classList.add("active");
+  document.querySelectorAll("#main-makeup .sub-nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.sub === sub));
+  document.getElementById("appMain").scrollTop = 0;
+
+  if (sub === "apply") ensureMakeupApplyDefaults();
+  if (sub === "records") renderMakeupRecordsPage();
+}
+
+function ensureMakeupApplyDefaults() {
+  const dInput = document.getElementById("makeupDate");
+  const tInput = document.getElementById("makeupTime");
+  const today = toLocalDateInput();
+  dInput.max = today;
+  if (!dInput.value) dInput.value = today;
+  if (!tInput.value) tInput.value = selectedMakeupStatus === "上班" ? "09:00" : "18:00";
+  updateMakeupApplyPreview();
+}
+
+function selectMakeupStatus(status) {
+  selectedMakeupStatus = status;
+  document.querySelectorAll("#makeupStatusGroup .makeup-type-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.type === status);
+  });
+  const tInput = document.getElementById("makeupTime");
+  if (status === "上班" && tInput.value === "18:00") tInput.value = "09:00";
+  if (status === "下班" && tInput.value === "09:00") tInput.value = "18:00";
+  updateMakeupApplyPreview();
+}
+
+function fillMakeupReason(text) {
+  document.getElementById("makeupReason").value = text;
+  updateMakeupApplyPreview();
+}
+
+function setMakeupAlert(type, message) {
+  const el = document.getElementById("makeupApplyAlert");
+  el.className = message ? `alert-inline ${type}` : "alert-inline";
+  el.textContent = message || "";
+}
+
+function updateMakeupApplyPreview() {
+  const mDate = document.getElementById("makeupDate").value;
+  const mTime = document.getElementById("makeupTime").value;
+  const mReason = document.getElementById("makeupReason").value.trim();
+
+  document.getElementById("previewMakeupStatus").textContent = selectedMakeupStatus;
+  document.getElementById("previewMakeupDateTime").textContent = (mDate && mTime)
+    ? `${normalizeDateSlash(mDate)} ${mTime}`
+    : "--";
+  document.getElementById("previewMakeupReason").textContent = mReason || "未填寫";
+
+  const today = toLocalDateInput();
+  if (!mDate || !mTime) {
+    setMakeupAlert("error", "請完整選擇補打卡日期與時間");
+  } else if (mDate > today) {
+    setMakeupAlert("error", "⚠️ 補打卡日期不可超過今日");
+  } else {
+    setMakeupAlert("info", "資料格式正確，確認後即可送出");
+  }
+}
+
+["makeupDate", "makeupTime", "makeupReason"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateMakeupApplyPreview);
+  document.getElementById(id).addEventListener("change", updateMakeupApplyPreview);
+});
 
 async function loadMakeupAll() {
   makeupLoadedOnce = true;
@@ -2238,7 +2659,7 @@ async function loadMakeupToday() {
     const data = await res.json();
 
     let start = "", end = "";
-    data.forEach(d => {
+    (data || []).forEach(d => {
       if (d.status === "上班") start = String(d.time || "").substring(0, 5);
       if (d.status === "下班") end = String(d.time || "").substring(0, 5);
     });
@@ -2249,16 +2670,16 @@ async function loadMakeupToday() {
     const msgEl = document.getElementById("todayMsg");
     if (!start && !end) {
       msgEl.innerText = "您今日還沒打卡喔";
-      msgEl.className = "todayMsg red";
+      msgEl.className = "hero-status-pill red";
     } else if (start && !end) {
       msgEl.innerText = "已上班！下班記得打卡";
-      msgEl.className = "todayMsg blue";
+      msgEl.className = "hero-status-pill blue";
     } else if (!start && end) {
       msgEl.innerText = "已下班！上班未打卡請補刷";
-      msgEl.className = "todayMsg red";
+      msgEl.className = "hero-status-pill red";
     } else {
       msgEl.innerText = "感謝您！今日打卡已完成";
-      msgEl.className = "todayMsg green";
+      msgEl.className = "hero-status-pill green";
     }
   } catch (e) {
     console.error("載入今日考勤失敗", e);
@@ -2268,6 +2689,7 @@ async function loadMakeupToday() {
 async function loadMakeupRecords() {
   if (!userId) return;
   const container = document.getElementById("makeupRecordList");
+  const recentContainer = document.getElementById("makeupRecentList");
   container.innerHTML = `<div class="records-empty">載入紀錄中...</div>`;
   const s = document.getElementById("makeupStartDate").value;
   const e = document.getElementById("makeupEndDate").value;
@@ -2276,121 +2698,247 @@ async function loadMakeupRecords() {
     const res = await fetch(`${MAKEUP_API}?action=getRecords&userId=${encodeURIComponent(userId)}&start=${encodeURIComponent(s)}&end=${encodeURIComponent(e)}`);
     const data = await res.json();
 
-    if (!data || !data.length) {
-      container.innerHTML = `<div class="empty-box">此區間無打卡紀錄</div>`;
-      return;
-    }
+    cachedMakeupRecords = Array.isArray(data) ? data : [];
+    cachedMakeupRecords.sort((a, b) => {
+      const da = `${normalizeDateSlash(a.date)} ${a.time || ""}`;
+      const db = `${normalizeDateSlash(b.date)} ${b.time || ""}`;
+      return db.localeCompare(da);
+    });
 
-    data.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
-    container.innerHTML = data.map(r => `
-      <div class="att-record-item">
-        <div class="att-info">
-          <div class="att-datetime">${escapeHtml(r.date)} ${escapeHtml(r.time)}</div>
-          <div class="att-loc">地點：${escapeHtml(r.nearestCompany || "無")}</div>
-          ${r.補打卡 ? `<div class="att-makeup-note">補打卡：${escapeHtml(r.補打卡)} ${r.補打卡原因 ? "- " + escapeHtml(r.補打卡原因) : ""}</div>` : ""}
-        </div>
-        <div class="att-status">${escapeHtml(r.status || "")}</div>
-      </div>
-    `).join("");
+    renderMakeupHomeRecent();
+    renderMakeupRecordsPage();
   } catch (err) {
     container.innerHTML = `<div class="empty-box" style="color:#b91c1c;">載入紀錄失敗</div>`;
+    recentContainer.innerHTML = `<div class="empty-box" style="color:#b91c1c;">載入紀錄失敗</div>`;
   }
 }
+
+function buildMakeupRecordCardHTML(r, origIndex) {
+  const isMakeup = Boolean(r.補打卡 && String(r.補打卡).trim() !== "");
+  const stripeClass = isMakeup ? "補打卡" : (r.status === "下班" ? "下班" : "上班");
+  const badgeClass = isMakeup ? "badge-補打卡" : "badge-正常打卡";
+  const badgeText = isMakeup ? `補打卡 · ${r.補打卡}` : "正常打卡";
+  const reasonLine = isMakeup
+    ? `補卡原因：${r.補打卡原因 ? escapeHtml(r.補打卡原因) : "無填寫原因"}`
+    : `地點：${escapeHtml(r.nearestCompany || "無")}`;
+
+  return `
+    <div class="rec-card st-${escapeHtml(stripeClass)}" onclick="openMakeupDetail(${origIndex})">
+      <div class="rec-body">
+        <div class="rec-head">
+          <span class="rec-type">${escapeHtml(r.status || "打卡")}</span>
+          <span class="rec-hrs">${escapeHtml(String(r.time || "").slice(0, 8))}</span>
+        </div>
+        <div class="rec-date">${escapeHtml(normalizeDateSlash(r.date))} · 地點：${escapeHtml(r.nearestCompany || "無")}</div>
+        <div class="rec-reason">${reasonLine}</div>
+      </div>
+      <span class="badge ${badgeClass}">${escapeHtml(badgeText)}</span>
+    </div>
+  `;
+}
+
+function renderMakeupHomeRecent() {
+  const recentEl = document.getElementById("makeupRecentList");
+  const top3 = cachedMakeupRecords.slice(0, 3);
+  recentEl.innerHTML = top3.length
+    ? top3.map((r, idx) => buildMakeupRecordCardHTML(r, idx)).join("")
+    : `<div class="empty-box">近期尚無考勤紀錄</div>`;
+}
+
+function renderMakeupRecordsPage() {
+  const keyword = (document.getElementById("makeupSearch").value || "").trim().toLowerCase();
+
+  const filtered = cachedMakeupRecords
+    .map((rec, idx) => ({ rec, idx }))
+    .filter(({ rec }) => {
+      const isMakeup = Boolean(rec.補打卡 && String(rec.補打卡).trim() !== "");
+      if (currentMakeupStatusFilter === "上班" && rec.status !== "上班") return false;
+      if (currentMakeupStatusFilter === "下班" && rec.status !== "下班") return false;
+      if (currentMakeupStatusFilter === "補打卡" && !isMakeup) return false;
+      if (keyword) {
+        const hay = `${rec.date} ${rec.time} ${rec.status} ${rec.nearestCompany} ${rec.補打卡} ${rec.補打卡原因}`.toLowerCase();
+        if (!hay.includes(keyword)) return false;
+      }
+      return true;
+    });
+
+  const startCount = filtered.filter(x => x.rec.status === "上班").length;
+  const makeupCount = filtered.filter(x => Boolean(x.rec.補打卡 && String(x.rec.補打卡).trim() !== "")).length;
+  document.getElementById("makeupKpiTotal").textContent = filtered.length;
+  document.getElementById("makeupKpiStart").textContent = startCount;
+  document.getElementById("makeupKpiMakeup").textContent = makeupCount;
+
+  const listEl = document.getElementById("makeupRecordList");
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty-box">找不到符合條件的打卡紀錄</div>`;
+    return;
+  }
+
+  const groups = {};
+  filtered.forEach(item => {
+    const ym = normalizeDateSlash(item.rec.date).slice(0, 7) || "未分類";
+    if (!groups[ym]) groups[ym] = [];
+    groups[ym].push(item);
+  });
+
+  listEl.innerHTML = Object.entries(groups).map(([ym, items]) => `
+    <div class="month-group-title">
+      <span>${ym.includes("/") ? ym.replace("/", "年 ") + "月" : ym}</span>
+      <span>${items.length} 筆</span>
+    </div>
+    ${items.map(x => buildMakeupRecordCardHTML(x.rec, x.idx)).join("")}
+  `).join("");
+}
+
+function openMakeupDetail(index) {
+  const r = cachedMakeupRecords[index];
+  if (!r) return;
+
+  const isMakeup = Boolean(r.補打卡 && String(r.補打卡).trim() !== "");
+  document.getElementById("mDetailTitle").textContent = `${r.status || "打卡"}紀錄明細`;
+  const badgeEl = document.getElementById("mDetailBadge");
+  badgeEl.textContent = isMakeup ? "補打卡" : "正常打卡";
+  badgeEl.className = `badge ${isMakeup ? "badge-補打卡" : "badge-正常打卡"}`;
+
+  document.getElementById("mdName").textContent = userName || "--";
+  document.getElementById("mdStatus").textContent = r.status || "--";
+  document.getElementById("mdDate").textContent = normalizeDateSlash(r.date) || "--";
+  document.getElementById("mdTime").textContent = r.time || "--";
+  document.getElementById("mdCompany").textContent = r.nearestCompany || "無";
+  document.getElementById("mdMakeup").textContent = isMakeup ? `是 (${r.補打卡})` : "否";
+  document.getElementById("mdReason").textContent = r.補打卡原因 || "無";
+
+  document.getElementById("makeupDetailModal").classList.add("open");
+}
+
+function closeMakeupDetail() {
+  document.getElementById("makeupDetailModal").classList.remove("open");
+}
+
+document.getElementById("makeupSearch").addEventListener("input", renderMakeupRecordsPage);
+document.getElementById("makeupStatusPills").addEventListener("click", (e) => {
+  const btn = e.target.closest(".status-pill");
+  if (!btn) return;
+  currentMakeupStatusFilter = btn.dataset.status;
+  document.querySelectorAll("#makeupStatusPills .status-pill").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  renderMakeupRecordsPage();
+});
 
 document.getElementById("btnMakeupSearch").onclick = loadMakeupRecords;
 document.getElementById("btnMakeupClear").onclick = () => {
   document.getElementById("makeupStartDate").value = "";
   document.getElementById("makeupEndDate").value = "";
+  document.getElementById("makeupSearch").value = "";
+  currentMakeupStatusFilter = "ALL";
+  document.querySelectorAll("#makeupStatusPills .status-pill").forEach(p => p.classList.toggle("active", p.dataset.status === "ALL"));
   loadMakeupRecords();
 };
 
-document.getElementById("btnMakeupModal").onclick = () => {
-  Swal.fire({
-    title: "📝 忘刷補打卡",
-    customClass: { popup: "custom-swal-popup" },
+document.getElementById("btnSubmitMakeup").addEventListener("click", async () => {
+  if (isSubmittingMakeup) return;
+
+  const mDate = document.getElementById("makeupDate").value;
+  const mTime = document.getElementById("makeupTime").value;
+  const mReason = document.getElementById("makeupReason").value.trim();
+  const today = toLocalDateInput();
+
+  if (!userId) return Swal.fire({ icon: "warning", title: "尚未取得使用者身分", text: "請重新整理或於 LINE 中開啟", customClass: { popup: "custom-swal-popup" } });
+  if (!mDate || !mTime) return Swal.fire({ icon: "warning", title: "資料不完整", text: "請填寫完整補打卡日期與時間", customClass: { popup: "custom-swal-popup" } });
+  if (mDate > today) return Swal.fire({ icon: "warning", title: "日期無效", text: "補打卡日期不可超過今日", customClass: { popup: "custom-swal-popup" } });
+
+  const confirmRes = await Swal.fire({
+    title: "確認送出補打卡？",
+    html: `<div style="text-align:left;font-size:19px;">
+      <div><b>類別：</b>${escapeHtml(selectedMakeupStatus)}</div>
+      <div><b>時間：</b>${normalizeDateSlash(mDate)} ${escapeHtml(mTime)}</div>
+      <div><b>原因：</b>${mReason ? escapeHtml(mReason) : "無"}</div>
+    </div>`,
+    icon: "question",
     showCancelButton: true,
     confirmButtonText: "確認送出",
-    cancelButtonText: "取消",
+    cancelButtonText: "返回修改",
     confirmButtonColor: "#16a34a",
-    showLoaderOnConfirm: true,
-    allowOutsideClick: () => !Swal.isLoading(),
-    allowEnterKey: false,
-    focusConfirm: false,
-    html: `
-      <div style="display:flex;flex-direction:column;gap:12px;font-size:19px;text-align:left;font-weight:700;">
-        <label for="mDate">補打卡日期</label>
-        <input type="date" id="mDate" style="width:100%;min-height:52px;padding:10px 12px;font-size:20px;border:2px solid #94a3b8;border-radius:12px;box-sizing:border-box;">
-        <label for="mTime">補打卡時間</label>
-        <input type="time" id="mTime" style="width:100%;min-height:52px;padding:10px 12px;font-size:20px;border:2px solid #94a3b8;border-radius:12px;box-sizing:border-box;">
-        <label for="mStatus">打卡類別</label>
-        <select id="mStatus" style="width:100%;min-height:52px;padding:10px 12px;font-size:20px;border:2px solid #94a3b8;border-radius:12px;box-sizing:border-box;background:#fff;">
-          <option value="上班">上班</option>
-          <option value="下班">下班</option>
-        </select>
-        <label for="mReason">補打卡原因</label>
-        <input id="mReason" placeholder="例如：忘記帶手機、忘記打卡" style="width:100%;min-height:52px;padding:10px 12px;font-size:20px;border:2px solid #94a3b8;border-radius:12px;box-sizing:border-box;">
-      </div>
-    `,
-    didOpen: () => {
-      const today = toLocalDateInput();
-      const dInput = document.getElementById("mDate");
-      dInput.value = today;
-      dInput.max = today;
-    },
-    preConfirm: async () => {
-      const mDate = document.getElementById("mDate").value;
-      const mTime = document.getElementById("mTime").value;
-      const mStatus = document.getElementById("mStatus").value;
-      const mReason = document.getElementById("mReason").value;
+    customClass: { popup: "custom-swal-popup" }
+  });
+  if (!confirmRes.isConfirmed) return;
 
-      if (!mDate || !mTime) {
-        Swal.showValidationMessage("請填寫完整日期與時間");
-        return false;
-      }
+  isSubmittingMakeup = true;
+  const btn = document.getElementById("btnSubmitMakeup");
+  btn.disabled = true;
+  btn.textContent = "送出處理中...";
+  Swal.fire({ title: "正在寫入補打卡...", allowOutsideClick: false, customClass: { popup: "custom-swal-popup" }, didOpen: () => Swal.showLoading() });
 
-      try {
-        const res = await fetch(MAKEUP_API, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "makeup",
-            userId,
-            userName,
-            date: mDate.replace(/-/g, "/"),
-            time: mTime + ":00",
-            status: mStatus,
-            reason: mReason
-          })
-        });
-        const result = await res.json();
-        if (!result.success) throw new Error(result.message || "送出失敗");
-        return result;
-      } catch (err) {
-        Swal.showValidationMessage(err.message || "網路錯誤，請稍後再試");
-        return false;
-      }
-    }
-  }).then((res) => {
-    if (!res.isConfirmed) return;
-    Swal.fire({
+  try {
+    const res = await fetch(MAKEUP_API, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "makeup",
+        userId,
+        userName,
+        date: mDate.replace(/-/g, "/"),
+        time: mTime + ":00",
+        status: selectedMakeupStatus,
+        reason: mReason
+      })
+    });
+    const result = await res.json();
+    if (!result.success) throw new Error(result.message || "送出失敗");
+
+    document.getElementById("makeupReason").value = "";
+    updateMakeupApplyPreview();
+
+    await Swal.fire({
       icon: "success",
       title: "補打卡送出成功",
       timer: 1300,
       showConfirmButton: false,
       customClass: { popup: "custom-swal-popup" }
     });
-    loadMakeupToday();
-    loadMakeupRecords();
-    updateTodayRecords(true);
-  });
-};
+
+    await Promise.all([loadMakeupToday(), loadMakeupRecords(), updateTodayRecords(true)]);
+    switchMakeupSub("records");
+  } catch (err) {
+    Swal.fire({ icon: "error", title: "補打卡失敗", text: err.message || "網路錯誤，請稍後再試", customClass: { popup: "custom-swal-popup" } });
+  } finally {
+    isSubmittingMakeup = false;
+    btn.disabled = false;
+    btn.textContent = "確認送出補打卡申請";
+  }
+});
 
 /* =========================================================
-   模組四：薪資查詢
+   模組四：薪資查詢（驗證畫面＋解鎖後 3 子頁架構）
 ========================================================= */
 let salaryCheckedOnce = false;
+let salaryUnlocked = false;
+let currentSalarySub = "home";
+let salaryMasked = false;
+let lastSalaryUid = "";
+let parsedSalaryModel = null;
 
 function formatSalaryDate(d) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function toggleSalaryPwdVisibility() {
+  const input = document.getElementById("salaryUid");
+  const btn = document.getElementById("btnToggleSalaryPwd");
+  if (input.type === "password") {
+    input.type = "text";
+    btn.textContent = "🙈";
+  } else {
+    input.type = "password";
+    btn.textContent = "👁️";
+  }
+}
+
+function switchSalarySub(sub) {
+  currentSalarySub = sub;
+  document.querySelectorAll(".salary-subpage").forEach(el => el.classList.remove("active"));
+  document.getElementById(`salary-sub-${sub}`).classList.add("active");
+  document.querySelectorAll("#salaryAppView .sub-nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.sub === sub));
+  document.getElementById("appMain").scrollTop = 0;
 }
 
 async function checkSalaryAccess() {
@@ -2409,7 +2957,7 @@ async function checkSalaryAccess() {
     const data = await res.json();
     if (data && data.length > 1) {
       preMsg.innerText = "";
-      codeBox.style.display = "flex";
+      codeBox.style.display = "block";
     } else {
       codeBox.style.display = "none";
       preMsg.style.color = "#b91c1c";
@@ -2427,143 +2975,287 @@ document.getElementById("salaryUid").addEventListener("keydown", (e) => {
 });
 
 function resetSalaryView() {
-  document.getElementById("salaryUid").value = "";
-  document.getElementById("salaryResult").innerHTML = "";
-  document.getElementById("salaryLoginCard").style.display = "block";
+  salaryUnlocked = false;
+  salaryMasked = false;
+  lastSalaryUid = "";
+  parsedSalaryModel = null;
+  const pwdInput = document.getElementById("salaryUid");
+  pwdInput.value = "";
+  pwdInput.type = "password";
+  document.getElementById("btnToggleSalaryPwd").textContent = "👁️";
+  document.getElementById("salaryAppView").style.display = "none";
+  document.getElementById("salaryLoginView").style.display = "block";
+  switchSalarySub("home");
   document.getElementById("appMain").scrollTop = 0;
 }
 
-function querySalary() {
-  const uid = document.getElementById("salaryUid").value.trim();
+function toggleSalaryMask() {
+  salaryMasked = !salaryMasked;
+  renderSalaryDashboard();
+}
+
+function parseMoneyNumber(value) {
+  if (value === "" || value === null || value === undefined) return 0;
+  const num = Number(String(value).replace(/,/g, ""));
+  return isNaN(num) ? 0 : num;
+}
+
+function formatMoneyDisplay(value, prefix = "") {
+  if (salaryMasked) return "$**,***";
+  if (value === "" || value === null || value === undefined) return "$0";
+  const num = Number(String(value).replace(/,/g, ""));
+  if (isNaN(num)) return escapeHtml(value);
+  return `${prefix}$${num.toLocaleString("zh-TW")}`;
+}
+
+function renderSalaryDashboard() {
+  if (!parsedSalaryModel) return;
+  const m = parsedSalaryModel;
+
+  // Mask button
+  document.getElementById("btnSalaryMask").innerHTML = salaryMasked
+    ? "<span>👁️ 顯示金額</span>"
+    : "<span>🙈 隱藏金額</span>";
+
+  // Hero card
+  document.getElementById("salaryHeroMonth").textContent = `${m.month || "當期"} · 實發金額`;
+  document.getElementById("salaryHeroNet").textContent = formatMoneyDisplay(m.netPay);
+  document.getElementById("salaryHeroEmp").textContent = `員工：${m.empName || userName}`;
+
+  const gross = Math.max(0, parseMoneyNumber(m.basePay) + parseMoneyNumber(m.addTotal));
+  const netNum = Math.max(0, parseMoneyNumber(m.netPay));
+  const ratio = gross > 0 ? Math.min(100, Math.round((netNum / gross) * 100)) : 0;
+  document.getElementById("salaryHeroRatio").textContent = salaryMasked ? "實發比例：**%" : `實發比例：${ratio}%`;
+  document.getElementById("salaryHeroProgress").style.width = `${ratio}%`;
+
+  // 3 KPIs
+  document.getElementById("salaryKpiBase").textContent = formatMoneyDisplay(m.basePay);
+  document.getElementById("salaryKpiAdd").textContent = formatMoneyDisplay(m.addTotal);
+  document.getElementById("salaryKpiMinus").textContent = formatMoneyDisplay(m.minusTotal);
+
+  // Detail Cards
+  const addItemsHtml = m.addItems.length
+    ? m.addItems.map(item => `
+        <div class="salary-detail-row">
+          <span class="s-label">${escapeHtml(item.label)}</span>
+          <span class="s-val add">${formatMoneyDisplay(item.value, "+")}</span>
+        </div>
+      `).join("")
+    : `<div style="color:var(--text-sub);font-weight:700;padding:8px 0;">本月無額外加項明細</div>`;
+
+  const minusItemsHtml = m.minusItems.length
+    ? m.minusItems.map(item => `
+        <div class="salary-detail-row">
+          <span class="s-label">${escapeHtml(item.label)}</span>
+          <span class="s-val minus">${formatMoneyDisplay(item.value, "-")}</span>
+        </div>
+      `).join("")
+    : `<div style="color:var(--text-sub);font-weight:700;padding:8px 0;">本月無額外減項明細</div>`;
+
+  document.getElementById("salaryDetailCards").innerHTML = `
+    <div class="card">
+      <div class="section-heading"><span>👤 基本薪資資訊</span></div>
+      <div class="salary-detail-list">
+        <div class="salary-detail-row">
+          <span class="s-label">員工姓名</span>
+          <span class="s-val">${escapeHtml(m.empName || userName)}</span>
+        </div>
+        <div class="salary-detail-row">
+          <span class="s-label">計薪月份</span>
+          <span class="s-val">${escapeHtml(m.month || "--")}</span>
+        </div>
+        <div class="salary-detail-row">
+          <span class="s-label">應發薪資</span>
+          <span class="s-val" style="color:var(--primary);">${formatMoneyDisplay(m.basePay)}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-heading"><span>➕ 加項明細</span></div>
+      <div class="salary-detail-list">${addItemsHtml}</div>
+      <div class="salary-subtotal-bar">
+        <span>加項總額</span>
+        <span style="color:var(--success);">${formatMoneyDisplay(m.addTotal)}</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-heading"><span>➖ 減項明細</span></div>
+      <div class="salary-detail-list">${minusItemsHtml}</div>
+      <div class="salary-subtotal-bar">
+        <span>減項總額</span>
+        <span style="color:var(--danger);">${formatMoneyDisplay(m.minusTotal)}</span>
+      </div>
+    </div>
+
+    <div class="final-total">
+      <span>實發金額</span>
+      <span>${formatMoneyDisplay(m.netPay)}</span>
+    </div>
+  `;
+
+  // Notes Cards
+  const renderNoteGroups = (notes, emptyText) => {
+    if (!notes.length) {
+      return `<div style="color:var(--text-sub);font-weight:700;padding:6px 0;">${emptyText}</div>`;
+    }
+    return notes.map(n => {
+      const lines = String(n.value)
+        .split(/\r?\n/)
+        .filter(x => x.trim() !== "")
+        .map(x => `• ${escapeHtml(x)}`)
+        .join("<br>");
+      return `
+        <div class="salary-note-group">
+          <div class="salary-note-title">${escapeHtml(n.label)}</div>
+          <div class="salary-note-body">${lines}</div>
+        </div>
+      `;
+    }).join("");
+  };
+
+  document.getElementById("salaryNotesCards").innerHTML = `
+    <div class="card">
+      <div class="section-heading"><span>📝 加項說明</span></div>
+      ${renderNoteGroups(m.addNotes, "本月無加項文字說明")}
+    </div>
+
+    <div class="card">
+      <div class="section-heading"><span>📝 減項說明</span></div>
+      ${renderNoteGroups(m.minusNotes, "本月無減項文字說明")}
+    </div>
+
+    <div class="card">
+      <div class="section-heading"><span>📌 發薪日與備註事項</span></div>
+      <div class="salary-note-body">
+        1. 每月 7 號為薪資發放日<br>
+        2. 薪資如有問題請聯繫人資
+      </div>
+    </div>
+  `;
+}
+
+async function querySalary(silent = false) {
+  const uid = silent ? lastSalaryUid : document.getElementById("salaryUid").value.trim();
   if (!uid) {
-    Swal.fire({ icon: "warning", title: "請輸入代碼", customClass: { popup: "custom-swal-popup" } });
+    Swal.fire({ icon: "warning", title: "請輸入查詢代碼", customClass: { popup: "custom-swal-popup" } });
     return;
   }
 
   const btn = document.getElementById("salaryQueryBtn");
-  const container = document.getElementById("salaryResult");
-  btn.disabled = true;
-  btn.innerText = "查詢中...";
+  if (!silent) {
+    btn.disabled = true;
+    btn.innerText = "查詢中...";
+  }
 
-  fetch(`${SALARY_API}?uid=${encodeURIComponent(uid)}&lineid=${encodeURIComponent(userId)}`)
-    .then(res => res.json())
-    .then(data => {
+  try {
+    const res = await fetch(`${SALARY_API}?uid=${encodeURIComponent(uid)}&lineid=${encodeURIComponent(userId)}`);
+    const data = await res.json();
+
+    if (!silent) {
       btn.disabled = false;
-      btn.innerText = "查詢薪資明細";
-      container.innerHTML = "";
+      btn.innerText = "解鎖查詢薪資明細";
+    }
 
-      if (!data || data.length <= 1) {
-        container.innerHTML = `<div class="empty-box" style="color:#b91c1c;">查無資料，請確認代碼是否正確</div>`;
-        return;
+    if (!data || data.length <= 1) {
+      if (!silent) {
+        Swal.fire({ icon: "error", title: "查無資料", text: "請確認查詢代碼是否正確", customClass: { popup: "custom-swal-popup" } });
       }
+      return;
+    }
 
-      document.getElementById("salaryLoginCard").style.display = "none";
+    const header = data[0].data;
+    const row = data[1].data;
 
-      const header = data[0].data;
-      const row = data[1].data;
-
-      function get(nameList) {
-        for (const name of nameList) {
-          const idx = header.indexOf(name);
-          if (idx > -1) return row[idx];
-        }
-        return "";
+    function get(nameList) {
+      for (const name of nameList) {
+        const idx = header.indexOf(name);
+        if (idx > -1) return row[idx];
       }
+      return "";
+    }
 
-      function show(value) {
-        return !(value === "" || value === "0" || value === "0.00" || value === 0);
-      }
+    function hasMoney(value) {
+      return !(value === "" || value === null || value === undefined || value === "0" || value === "0.00" || value === 0);
+    }
 
-      function formatMoney(value) {
-        if (value === "" || value === null || value === undefined) return "";
-        const num = Number(String(value).replace(/,/g, ""));
-        if (isNaN(num)) return escapeHtml(value);
-        return "$" + num.toLocaleString("zh-TW");
-      }
+    function hasText(value) {
+      return Boolean(value && String(value).trim() !== "");
+    }
 
-      function moneyRow(name, value) {
-        if (!show(value)) return "";
-        return `<tr><td>${escapeHtml(name)}</td><td style="text-align:right;font-weight:800;">${formatMoney(value)}</td></tr>`;
-      }
-
-      function textRow(name, value) {
-        if (!value || String(value).trim() === "") return "";
-        const html = String(value)
-          .split(/\r?\n/)
-          .filter(x => x.trim() !== "")
-          .map(x => `• ${escapeHtml(x)}`)
-          .join("<br>");
-        return `
-          <tr>
-            <td>${escapeHtml(name)}</td>
-            <td style="text-align:left;line-height:1.75;">${html}</td>
-          </tr>`;
-      }
-
-      let addHTML = "";
-      addHTML += moneyRow("加項薪資", get(["加項薪資"]));
-      addHTML += textRow("加項薪資說明", get(["加項薪資說明"]));
-      addHTML += moneyRow("其他加項", get(["其他加項"]));
-      addHTML += textRow("其他加項說明", get(["其他加項說明"]));
-      addHTML += moneyRow("新增加項", get(["新增加項"]));
-      addHTML += textRow("加項說明", get(["加項說明"]));
-
-      let minusHTML = "";
-      minusHTML += moneyRow("勞保費", get(["勞保費"]));
-      minusHTML += moneyRow("健保費", get(["健保費"]));
-      minusHTML += moneyRow("事假扣款", get(["事假扣款"]));
-      minusHTML += moneyRow("病假扣款", get(["病假扣款"]));
-      minusHTML += moneyRow("其他減項", get(["其他減項"]));
-      minusHTML += textRow("其他減項說明", get(["其他減項說明"]));
-      minusHTML += moneyRow("新增減項", get(["新增減項"]));
-      minusHTML += textRow("減項說明", get(["減項說明"]));
-
-      container.innerHTML = `
-        <div id="salary-card" class="salary-card">
-          <div class="salary-card-title">薪資明細表</div>
-          <div class="salary-info">
-            姓名：${escapeHtml(get(["員工姓名"]))}<br>
-            計薪月份：${escapeHtml(get(["薪資結算月份"]))}<br>
-            應發薪資：${formatMoney(get(["應發薪資"]))}
-          </div>
-
-          <table class="salary-table">
-            <tr class="table-head"><td>項目 (+)</td><td>金額</td></tr>
-            ${addHTML}
-            <tr class="subtotal">
-              <td>加項總額</td>
-              <td style="text-align:right;">${formatMoney(get(["加項總額"]))}</td>
-            </tr>
-          </table>
-
-          <table class="salary-table">
-            <tr class="table-head"><td>項目 (-)</td><td>金額</td></tr>
-            ${minusHTML}
-            <tr class="subtotal">
-              <td>減項總額</td>
-              <td style="text-align:right;">${formatMoney(get(["減項總額"]))}</td>
-            </tr>
-          </table>
-
-          <div class="final-total">實發金額：${formatMoney(get(["實發金額"]))}</div>
-
-          <div class="salary-note">
-            <strong>備註事項</strong><br>
-            1. 每月 7 號為薪資發放日<br>
-            2. 薪資如有問題請聯繫人資
-          </div>
-
-          <button type="button" class="salary-reset-btn" onclick="resetSalaryView()">🔒 隱藏明細 / 重新查詢</button>
-        </div>
-      `;
-      document.getElementById("appMain").scrollTo({ top: 0, behavior: "smooth" });
-    })
-    .catch(err => {
-      console.error(err);
-      btn.disabled = false;
-      btn.innerText = "查詢薪資明細";
-      Swal.fire({ icon: "error", title: "系統連線失敗", text: "請稍後再試", customClass: { popup: "custom-swal-popup" } });
+    const addItems = [];
+    [
+      ["加項薪資", ["加項薪資"]],
+      ["其他加項", ["其他加項"]],
+      ["新增加項", ["新增加項"]]
+    ].forEach(([label, keys]) => {
+      const val = get(keys);
+      if (hasMoney(val)) addItems.push({ label, value: val });
     });
+
+    const minusItems = [];
+    [
+      ["勞保費", ["勞保費"]],
+      ["健保費", ["健保費"]],
+      ["事假扣款", ["事假扣款"]],
+      ["病假扣款", ["病假扣款"]],
+      ["其他減項", ["其他減項"]],
+      ["新增減項", ["新增減項"]]
+    ].forEach(([label, keys]) => {
+      const val = get(keys);
+      if (hasMoney(val)) minusItems.push({ label, value: val });
+    });
+
+    const addNotes = [];
+    [
+      ["加項薪資說明", ["加項薪資說明"]],
+      ["其他加項說明", ["其他加項說明"]],
+      ["加項說明", ["加項說明"]]
+    ].forEach(([label, keys]) => {
+      const val = get(keys);
+      if (hasText(val)) addNotes.push({ label, value: val });
+    });
+
+    const minusNotes = [];
+    [
+      ["其他減項說明", ["其他減項說明"]],
+      ["減項說明", ["減項說明"]]
+    ].forEach(([label, keys]) => {
+      const val = get(keys);
+      if (hasText(val)) minusNotes.push({ label, value: val });
+    });
+
+    parsedSalaryModel = {
+      empName: get(["員工姓名"]),
+      month: get(["薪資結算月份"]),
+      basePay: get(["應發薪資"]),
+      addTotal: get(["加項總額"]),
+      minusTotal: get(["減項總額"]),
+      netPay: get(["實發金額"]),
+      addItems,
+      minusItems,
+      addNotes,
+      minusNotes
+    };
+
+    lastSalaryUid = uid;
+    salaryUnlocked = true;
+    document.getElementById("salaryLoginView").style.display = "none";
+    document.getElementById("salaryAppView").style.display = "block";
+    renderSalaryDashboard();
+    if (!silent) {
+      switchSalarySub("home");
+      document.getElementById("appMain").scrollTo({ top: 0, behavior: "smooth" });
+    }
+  } catch (err) {
+    console.error(err);
+    if (!silent) {
+      btn.disabled = false;
+      btn.innerText = "解鎖查詢薪資明細";
+      Swal.fire({ icon: "error", title: "系統連線失敗", text: "請稍後再試", customClass: { popup: "custom-swal-popup" } });
+    }
+  }
 }
 
 /* =========================================================
@@ -2588,7 +3280,7 @@ async function bootstrap() {
   initGPSWatcher();
   preloadIP();
   evaluateLocalStatus();
-  renderLeaveAll(); // 先用本地快取繪製請假頁骨架
+  renderLeaveAll();
 
   try {
     await liff.init({ liffId: LIFF_ID });
@@ -2634,7 +3326,6 @@ bootstrap();
 </script>
 </body>
 </html>
-
 
 
 
