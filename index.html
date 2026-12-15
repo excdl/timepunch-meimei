@@ -2,347 +2,1319 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>智能打卡系統</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>員工整合服務系統</title>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<style>
-:root {
-    --bg-color: #f0f4f8;
-    --card-bg: #ffffff;
-    --text-main: #2c3e50;
-    --text-sub: #7f8c8d;
-    --start-gradient: linear-gradient(135deg, #ff9f43, #ee5253);
-    --end-gradient: linear-gradient(135deg, #3498db, #2980b9);
-    --approve-gradient: linear-gradient(145deg, #8e44ad, #663399);
-}
 
-body {
-    font-family: "Arial", "Noto Sans TC", sans-serif;
-    background: var(--bg-color);
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-dark: #1e40af;
+    --primary-light: #dbeafe;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --warning: #b45309;
+    --warning-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-sub: #334155;
+    --border: #94a3b8;
+    --border-soft: #cbd5e1;
+    --header-h: 72px;
+    --nav-h: 80px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
     margin: 0;
     padding: 0;
-    display: flex;
-    justify-content: center;
-    color: var(--text-main);
-}
+    height: 100%;
+    background: #dce3ec;
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+    color: var(--text);
+    font-size: 18px;
+    -webkit-text-size-adjust: 100%;
+  }
 
-.app-container {
-    width: 100%;
+  .app-shell {
     max-width: 480px;
-    min-height: 100vh;
-    background: var(--bg-color);
+    margin: 0 auto;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
-    box-sizing: border-box;
-    padding: 16px 16px 32px 16px;
-    gap: 16px;
-}
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 36px rgba(15, 23, 42, 0.16);
+  }
 
-.app-header {
+  /* ===== 頂部標題列 ===== */
+  .app-header {
+    height: calc(var(--header-h) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 14px 0;
+    background: #ffffff;
+    border-bottom: 2px solid var(--border-soft);
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 8px 4px;
-}
-.user-profile-container {
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .header-left {
     display: flex;
     align-items: center;
     gap: 12px;
-}
+    min-width: 0;
+    flex: 1;
+  }
 
-.user-avatar {
-    width: 46px;
-    height: 46px;
+  .user-avatar {
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #fff;
+    font-weight: 800;
+    font-size: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
-    font-size: 20px;
-    font-weight: bold;
-    box-shadow: 0 4px 10px rgba(108, 92, 231, 0.3);
+    overflow: hidden;
     flex-shrink: 0;
-}
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);
+  }
+  .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-.user-profile {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-#userInfo {
-    font-size: 18px;
-    font-weight: bold;
-    color: var(--text-main);
-}
-.app-subtitle {
-    font-size: 13px;
-    font-weight: bold;
+  .header-title-wrap { min-width: 0; }
+  .header-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-sub {
+    font-size: 16px;
+    font-weight: 700;
     color: var(--text-sub);
-}
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
 
-#statusInfo {
-    font-size: 13px; 
-    font-weight: bold;
-    color: white;
-    padding: 6px 12px; 
-    border-radius: 20px;
-    background: #95a5a6;
+  .refresh-btn {
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .refresh-btn:active { background: #e2e8f0; }
+  .spin { animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== 主要捲動區 ===== */
+  .app-main {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom));
+  }
+  .main-page { display: none; animation: pageIn 0.2s ease; }
+  .main-page.active { display: block; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== 通用大字卡片 ===== */
+  .card {
+    background: var(--card);
+    border: 2px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+  }
+
+  .section-heading {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0 0 14px 0;
+    padding-left: 12px;
+    border-left: 6px solid var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* =========================================================
+     分頁 1：打卡系統（專業人資打卡管理系統 - 大字版）
+  ========================================================= */
+  .clock-status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    border: 2px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    gap: 10px;
+  }
+  .clock-status-label {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  #statusInfo {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 99px;
+    background: #64748b;
     text-align: center;
     white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-    flex-shrink: 0;
-}
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
 
-.dashboard-card {
-    background: var(--card-bg);
-    border-radius: 20px;
-    padding: 24px 20px;
+  .dashboard-card {
+    background: var(--card);
+    border: 2px solid var(--border-soft);
+    border-radius: 22px;
+    padding: 22px 18px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 20px;
-    box-shadow: 0 15px 30px rgba(0,0,0,0.15);
-}
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1);
+    margin-bottom: 16px;
+  }
 
-.clock-container {
+  .clock-container {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: linear-gradient(145deg, #f8fafc, #edf2f7);
-    padding: 14px 20px;
+    width: 100%;
+    background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+    padding: 16px 12px;
     border-radius: 16px;
-    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.03);
-    border: 1px solid #e2e8f0;
-}
+    border: 2px solid #cbd5e1;
+  }
 
-.time-box {
+  .time-box {
     background: #ffffff;
-    padding: 8px 12px;
-    border-radius: 10px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-    border: 1px solid #edf2f7;
-}
+    padding: 10px 14px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    border: 1.5px solid #cbd5e1;
+    min-width: 72px;
+    text-align: center;
+  }
 
-#timeHour, #timeMin, #timeSec {
-    font-size: 34px;       
-    font-weight: normal;   
-    color: var(--text-main);
+  #timeHour, #timeMin, #timeSec {
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--text);
     font-family: "Courier New", Courier, monospace;
-    letter-spacing: 1px;
-}
+    font-variant-numeric: tabular-nums;
+  }
 
-.time-separator {
-    font-size: 28px;
-    font-weight: normal;
-    color: #a0aec0;
+  .time-separator {
+    font-size: 34px;
+    font-weight: 800;
+    color: #475569;
     padding-bottom: 4px;
     animation: pulseSeparator 1.5s infinite;
-}
+  }
+  @keyframes pulseSeparator { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-@keyframes pulseSeparator {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-}
-
-.buttons-container {
+  .clock-buttons {
     display: flex;
-    gap: 15px;
+    gap: 14px;
     width: 100%;
-}
-.buttons-container button {
+  }
+
+  .clock-buttons button {
     flex: 1;
-    padding: 15px 0;
-    font-size: 20px;
-    font-weight: bold;
-    border-radius: 12px;
+    min-height: 76px;
+    padding: 16px 8px;
+    font-size: 26px;
+    font-weight: 800;
+    border-radius: 16px;
     border: none;
     cursor: pointer;
-    color: white;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    transition: all 0.2s;
-}
-
-#btnStart { background: var(--start-gradient); }
-#btnEnd { background: var(--end-gradient); }
-
-button:disabled {
-    opacity: 0.5;
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.16);
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  #btnStart { background: linear-gradient(135deg, #f97316, #dc2626); }
+  #btnEnd { background: linear-gradient(135deg, #2563eb, #1e40af); }
+  .clock-buttons button:disabled {
+    opacity: 0.52;
     cursor: not-allowed;
-    box-shadow: none !important;
-    transform: none !important;
-}
+    box-shadow: none;
+    transform: none;
+  }
+  .clock-buttons button:not(:disabled):active { transform: scale(0.97); }
 
-button:not(:disabled):active {
-    transform: scale(0.97);
-}
-
-.section-container {
-    background: var(--card-bg);
-    border-radius: 16px;
-    padding: 18px;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.08);
-    border: 1px solid #ddd;
-}
-.section-title {
+  .refresh-hint-btn {
+    border: 2px solid var(--primary);
+    background: var(--primary-light);
+    color: var(--primary-dark);
     font-size: 16px;
-    font-weight: bold;
-    color: var(--text-main);
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  #todayRecords {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .clock-record-item {
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1.5px solid var(--border-soft);
+    border-left: 6px solid #2563eb;
+    gap: 10px;
+  }
+  .clock-record-status { font-size: 22px; font-weight: 800; color: var(--text); }
+  .clock-record-details { font-size: 16px; font-weight: 600; color: var(--text-sub); margin-top: 4px; }
+  .clock-record-time { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .records-empty { text-align: center; color: var(--text-sub); font-size: 19px; font-weight: 700; padding: 20px 0; }
+
+  #btnApprove {
+    width: 100%;
+    min-height: 62px;
+    padding: 16px 20px;
+    font-size: 22px;
+    font-weight: 800;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #7e22ce, #581c87);
+    color: #ffffff;
+    display: none;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 6px 14px rgba(107, 33, 168, 0.28);
+  }
+
+  /* =========================================================
+     分頁 2：請假系統（大字版）
+  ========================================================= */
+  .sub-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: #ffffff;
+    padding: 8px;
+    border-radius: 16px;
+    border: 2px solid var(--border-soft);
+    margin-bottom: 16px;
+  }
+  .sub-nav-btn {
+    min-height: 50px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 19px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .sub-nav-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
+  }
+  .leave-subpage { display: none; }
+  .leave-subpage.active { display: block; }
+
+  .hero-card {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 10px 24px rgba(29, 78, 216, 0.28);
+    margin-bottom: 16px;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; font-size: 20px; font-weight: 800; }
+  .hero-badge { background: rgba(255,255,255,0.22); padding: 5px 14px; border-radius: 99px; font-size: 16px; }
+  .hero-num { font-size: 48px; font-weight: 800; margin: 12px 0 6px; }
+  .hero-num span { font-size: 22px; margin-left: 6px; font-weight: 700; }
+  .progress-track { height: 10px; background: rgba(255,255,255,0.26); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+  .progress-fill { height: 100%; background: #4ade80; border-radius: 99px; width: 0%; transition: width 0.4s ease; }
+  .hero-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 17px; font-weight: 700; margin-top: 12px; }
+
+  .action-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
+  .action-btn-card {
+    background: #ffffff;
+    border: 2px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .action-btn-card:active { transform: scale(0.985); }
+  .action-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .action-title { font-size: 22px; font-weight: 800; color: var(--text); }
+  .action-desc { font-size: 17px; font-weight: 600; color: var(--text-sub); margin-top: 4px; }
+
+  .notice-banner {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border: 2px solid #93c5fd;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.55;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .field { margin-bottom: 16px; min-width: 0; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 14px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--text);
+    background: #ffffff;
+    outline: none;
+    font-family: inherit;
+    min-height: 56px;
+  }
+  .field input[type="date"], .field input[type="time"] { -webkit-appearance: none; appearance: none; display: block; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+
+  .grid-1 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .grid-1 > div { min-width: 0; }
+
+  .reason-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .chip {
+    border: 2px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    border-radius: 99px;
+    padding: 10px 16px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip:active { background: var(--primary-light); color: var(--primary-dark); border-color: var(--primary); }
+
+  .summary-box {
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .summary-row { display: flex; justify-content: space-between; align-items: center; font-size: 20px; margin-bottom: 10px; font-weight: 700; }
+  .summary-row:last-child { margin-bottom: 0; }
+  .summary-hours { font-size: 30px; font-weight: 800; color: var(--primary); }
+
+  .alert-inline { margin-top: 12px; padding: 14px; border-radius: 12px; font-size: 18px; font-weight: 800; display: none; line-height: 1.5; }
+  .alert-inline.error { display: block; background: var(--danger-bg); color: var(--danger); border: 2px solid #fca5a5; }
+  .alert-inline.info { display: block; background: var(--success-bg); color: var(--success); border: 2px solid #86efac; }
+
+  .big-submit-btn {
+    width: 100%;
+    min-height: 64px;
+    padding: 16px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 800;
+    box-shadow: 0 6px 16px rgba(21, 128, 61, 0.3);
+    cursor: pointer;
+  }
+  .big-submit-btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .kpi-card { background: #ffffff; border: 2px solid var(--border-soft); border-radius: 14px; padding: 14px 6px; text-align: center; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text); }
+  .kpi-val.blue { color: var(--primary); }
+  .kpi-val.orange { color: var(--warning); }
+  .kpi-label { font-size: 16px; font-weight: 700; color: var(--text-sub); margin-top: 4px; }
+
+  .type-stats-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+  .type-stats-scroll::-webkit-scrollbar { display: none; }
+  .type-stat-pill {
+    background: #ffffff;
+    border: 2px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 10px 14px;
+    white-space: nowrap;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .type-stat-pill b { color: var(--primary); }
+
+  .filter-box { background: #ffffff; border: 2px solid var(--border-soft); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  .search-input-wrap { position: relative; margin-bottom: 10px; }
+  .search-input-wrap input {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 12px 12px 44px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 20px;
+    background: #f8fafc;
+    color: var(--text);
+    outline: none;
+  }
+  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-sub); pointer-events: none; }
+  .filter-selects { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+  .filter-selects select {
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 700;
+    background: #ffffff;
+    color: var(--text);
+  }
+  .status-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .status-pill {
+    min-height: 46px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    border: 2px solid var(--border-soft);
+    background: #ffffff;
+    color: var(--text-sub);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .status-pill.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+  .month-group-title { font-size: 19px; font-weight: 800; color: var(--text-sub); margin: 16px 4px 10px; display: flex; justify-content: space-between; }
+
+  .rec-card {
+    background: #ffffff;
+    border: 2px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 16px;
     margin-bottom: 12px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
     cursor: pointer;
-    user-select: none;
-}
-.refresh-hint {
-    font-size: 12px;
-    font-weight: normal;
-    color: var(--text-sub);
-}
-#todayRecords {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-.record-item {
-    background: #fafafa;
-    border-radius: 10px;
-    padding: 12px 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-left: 4px solid #3498db;
-    box-sizing: border-box;
-    font-size: 16px;
-}
-.record-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-.record-status {
-    font-size: 15px;
-    font-weight: bold;
-    color: #2c3e50;
-}
-.record-details {
-    font-size: 12px;
-    color: #7f8c8d;
-}
-.record-time {
-    font-size: 18px;
-    font-weight: bold;
-    color: #2c3e50;
-}
-.records-empty {
+  }
+  .rec-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; }
+  .rec-card.st-未簽核::before { background: var(--danger); }
+  .rec-card.st-簽核中::before { background: #d97706; }
+  .rec-card.st-已簽核::before { background: var(--success); }
+
+  .rec-body { width: 100%; padding-left: 8px; }
+  .rec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .rec-type { font-size: 23px; font-weight: 800; }
+  .rec-hrs { font-size: 18px; font-weight: 800; color: var(--primary-dark); background: var(--primary-light); padding: 4px 12px; border-radius: 8px; }
+  .rec-date { font-size: 19px; font-weight: 700; color: var(--text); margin-bottom: 6px; line-height: 1.45; }
+  .rec-reason { font-size: 18px; color: var(--text-sub); line-height: 1.45; }
+
+  .badge { font-size: 17px; font-weight: 800; padding: 6px 14px; border-radius: 99px; align-self: flex-start; margin-left: 8px; }
+  .badge-未簽核 { background: var(--danger-bg); color: var(--danger); }
+  .badge-簽核中 { background: var(--warning-bg); color: var(--warning); }
+  .badge-已簽核 { background: var(--success-bg); color: var(--success); }
+
+  /* =========================================================
+     分頁 3：補打卡 / 考勤紀錄（大字版）
+  ========================================================= */
+  .today-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; margin-bottom: 14px; }
+  .today-item {
+    background: #f8fafc;
+    border: 2px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 14px 8px;
+  }
+  .today-item .time { font-size: 32px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .today-item .label { font-size: 22px; font-weight: 800; color: var(--text-sub); margin-top: 4px; }
+  .todayMsg {
+    font-weight: 800;
+    font-size: 20px;
     text-align: center;
-    color: var(--text-sub);
-    font-size: 15px;
-    padding: 15px 0;
-}
+    padding: 12px;
+    border-radius: 12px;
+  }
+  .todayMsg.red { color: var(--danger); background: var(--danger-bg); }
+  .todayMsg.blue { color: var(--primary-dark); background: var(--primary-light); }
+  .todayMsg.green { color: var(--success); background: var(--success-bg); }
 
-#btnApprove {
-    padding: 14px 20px;
-    font-size: 18px;
-    font-weight: bold;
-    border-radius: 10px;
-    background: var(--approve-gradient);
-    color: white;
-    display: none;
+  .makeup-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .btn-makeup-open {
+    min-height: 54px;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 14px;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+    flex-shrink: 0;
+  }
+
+  .makeup-filter-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .makeup-date-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .makeup-date-pair input[type="date"] {
     width: 100%;
-    cursor: pointer;
+    min-width: 0;
+    min-height: 52px;
+    padding: 8px 10px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    background: #ffffff;
+  }
+  .makeup-btn-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .btn-query {
+    min-height: 52px;
     border: none;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    transition: all 0.2s;
-}
-#btnApprove:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
-}
+    border-radius: 12px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-clear {
+    min-height: 52px;
+    border: none;
+    border-radius: 12px;
+    background: #d97706;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+  }
 
-.swal2-popup.custom-swal-popup {
-    border-radius: 20px !important;
-    padding: 24px !important;
-    font-family: "Arial", "Noto Sans TC", sans-serif !important;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.2) !important;
-}
-.msg-status-box {
-    margin-top: 12px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    background: #f1f5f9;
-    color: #475569;
-}
-.btn-retry-msg {
-    margin-top: 8px;
-    padding: 6px 14px;
-    font-size: 13px;
-    font-weight: bold;
-    color: #fff;
-    background: #e67e22;
+  .att-record-item {
+    background: #f8fafc;
+    border: 2px solid var(--border-soft);
+    border-left: 6px solid var(--primary);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .att-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .att-datetime { font-size: 19px; font-weight: 800; color: var(--text); }
+  .att-loc { font-size: 17px; font-weight: 600; color: var(--text-sub); }
+  .att-makeup-note { font-size: 17px; font-weight: 800; color: var(--danger); }
+  .att-status { font-size: 26px; font-weight: 800; color: var(--primary-dark); flex-shrink: 0; }
+
+  /* =========================================================
+     分頁 4：薪資查詢（大字版）
+  ========================================================= */
+  .salary-login-card {
+    background: #ffffff;
+    border: 2px solid var(--border-soft);
+    border-radius: 20px;
+    padding: 24px 18px;
+    text-align: center;
+  }
+  .salary-main-title { font-size: 30px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+  .salary-greeting { font-size: 22px; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; }
+  .salary-date { font-size: 18px; font-weight: 700; color: var(--text-sub); margin-bottom: 20px; }
+
+  .salary-code-box { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+  .salary-code-box input[type="password"] {
+    width: 100%;
+    height: 62px;
+    font-size: 24px;
+    font-weight: 700;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    text-align: center;
+    letter-spacing: 3px;
+  }
+  .salary-query-btn {
+    width: 100%;
+    height: 64px;
+    font-size: 24px;
+    font-weight: 800;
+    background: #16a34a;
+    color: #ffffff;
     border: none;
-    border-radius: 6px;
+    border-radius: 14px;
     cursor: pointer;
-}
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+  }
+  .salary-query-btn:disabled { background: #94a3b8; box-shadow: none; }
+
+  .salary-card {
+    background: #ffffff;
+    border: 2px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 20px 16px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  }
+  .salary-card-title { font-size: 28px; text-align: center; font-weight: 800; margin-bottom: 16px; color: var(--text); }
+  .salary-info { font-size: 21px; font-weight: 700; line-height: 1.85; margin-bottom: 16px; background: #f8fafc; padding: 14px; border-radius: 12px; border: 1.5px solid var(--border-soft); }
+  .salary-table { width: 100%; border-collapse: collapse; font-size: 20px; margin-bottom: 14px; }
+  .salary-table td { border: 1.5px solid #cbd5e1; padding: 12px 10px; word-break: break-word; font-weight: 600; }
+  .table-head td { background: #e2e8f0; font-weight: 800; text-align: center; font-size: 20px; }
+  .subtotal td { font-weight: 800; background: #f8fafc; }
+  .final-total { margin-top: 16px; font-size: 30px; font-weight: 800; text-align: right; color: var(--success); background: var(--success-bg); padding: 14px; border-radius: 12px; }
+  .salary-note { margin-top: 16px; font-size: 18px; font-weight: 600; color: var(--text-sub); line-height: 1.7; }
+  .salary-reset-btn {
+    width: 100%;
+    min-height: 54px;
+    margin-top: 18px;
+    border: 2px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* ===== 底部 4 分頁導覽列 ===== */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #ffffff;
+    border-top: 2px solid var(--border-soft);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    z-index: 30;
+  }
+
+  .nav-tab {
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--text-sub);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+    padding: 6px 2px;
+  }
+  .nav-tab.active {
+    color: var(--primary);
+    background: #eff6ff;
+  }
+  .nav-tab.active::top, .nav-tab.active::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 16%;
+    right: 16%;
+    height: 4px;
+    background: var(--primary);
+    border-radius: 0 0 4px 4px;
+  }
+
+  .nav-badge {
+    position: absolute;
+    top: 6px;
+    right: 14%;
+    background: #dc2626;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    min-width: 22px;
+    height: 22px;
+    line-height: 22px;
+    border-radius: 99px;
+    padding: 0 5px;
+    display: none;
+  }
+
+  /* ===== 請假明細 Bottom Sheet ===== */
+  .modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
+  .modal-backdrop.open { display: flex; }
+  .detail-sheet {
+    width: 100%;
+    background: #ffffff;
+    border-radius: 24px 24px 0 0;
+    padding: 14px 18px calc(24px + env(safe-area-inset-bottom));
+    max-height: 86dvh;
+    overflow-y: auto;
+    animation: slideUp 0.22s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .sheet-handle { width: 48px; height: 6px; background: #94a3b8; border-radius: 99px; margin: 0 auto 14px; }
+  .stepper { display: flex; justify-content: space-between; margin: 18px 0; position: relative; }
+  .stepper::before { content: ""; position: absolute; top: 15px; left: 16%; right: 16%; height: 3px; background: var(--border-soft); z-index: 0; }
+  .step-item { flex: 1; text-align: center; position: relative; z-index: 1; }
+  .step-dot { width: 32px; height: 32px; border-radius: 50%; background: #94a3b8; color: #fff; font-size: 16px; font-weight: 800; line-height: 32px; margin: 0 auto 6px; }
+  .step-item.done .step-dot { background: #16a34a; }
+  .step-item.current .step-dot { background: #d97706; }
+  .step-text { font-size: 16px; color: var(--text); font-weight: 800; }
+  .detail-table { border-top: 2px solid var(--border-soft); padding-top: 10px; }
+  .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1.5px solid #e2e8f0; font-size: 19px; }
+  .detail-row span:first-child { color: var(--text-sub); font-weight: 700; flex-shrink: 0; }
+  .detail-row span:last-child { font-weight: 800; text-align: right; word-break: break-word; }
+  .close-detail-btn { width: 100%; min-height: 56px; margin-top: 16px; padding: 14px; border: 2px solid var(--border); border-radius: 14px; background: #f1f5f9; color: var(--text); font-size: 21px; font-weight: 800; cursor: pointer; }
+
+  .empty-box { text-align: center; padding: 30px 16px; background: #ffffff; border: 2px dashed var(--border); border-radius: 16px; color: var(--text-sub); font-size: 19px; font-weight: 700; }
+
+  /* ===== SweetAlert2 大字友善彈窗 ===== */
+  .swal2-popup.custom-swal-popup {
+    border-radius: 22px !important;
+    padding: 22px !important;
+    width: 92vw !important;
+    max-width: 440px !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif !important;
+  }
+  .swal2-title { font-size: 25px !important; font-weight: 800 !important; color: #0f172a !important; }
+  .swal2-html-container { font-size: 19px !important; line-height: 1.65 !important; color: #1e293b !important; }
+  .swal2-confirm, .swal2-cancel { font-size: 20px !important; font-weight: 800 !important; padding: 14px 24px !important; border-radius: 12px !important; }
+
+  .msg-status-box { margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 17px; font-weight: 700; background: #f1f5f9; color: #334155; }
+  .btn-retry-msg { margin-top: 10px; padding: 10px 18px; font-size: 18px; font-weight: 800; color: #fff; background: #d97706; border: none; border-radius: 10px; cursor: pointer; }
+
+  @media (max-width: 370px) {
+    .time-box { min-width: 62px; padding: 8px 8px; }
+    #timeHour, #timeMin, #timeSec { font-size: 32px; }
+    .clock-buttons button { font-size: 22px; min-height: 68px; }
+  }
 </style>
 </head>
 <body>
 
-<div class="app-container">
-  <div class="app-header">
-    <div class="user-profile-container">
+<div class="app-shell">
+
+  <!-- 頂部人員與重整列 -->
+  <header class="app-header">
+    <div class="header-left">
       <div class="user-avatar" id="userAvatar">👤</div>
-      <div class="user-profile">
-        <div id="userInfo">載入中...</div>
-        <div class="app-subtitle" id="headerDate">載入日期中...</div>
+      <div class="header-title-wrap">
+        <div class="header-title" id="userInfo">載入中...</div>
+        <div class="header-sub" id="headerDate">載入日期中...</div>
       </div>
     </div>
-    <div id="statusInfo">定位確認中…</div>
+    <button type="button" class="refresh-btn" id="btnGlobalRefresh" title="重新整理">
+      <svg id="refreshIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <polyline points="1 20 1 14 7 14"></polyline>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+      </svg>
+      <span>重整</span>
+    </button>
+  </header>
+
+  <!-- 主要內容捲動區 -->
+  <main class="app-main" id="appMain">
+
+    <!-- ==================== 頁面 1：打卡（專業人資打卡管理系統） ==================== -->
+    <section id="main-clock" class="main-page active">
+      <div class="clock-status-bar">
+        <span class="clock-status-label">目前定位狀態</span>
+        <div id="statusInfo">定位確認中…</div>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="clock-container">
+          <div class="time-box"><span id="timeHour">00</span></div>
+          <span class="time-separator">:</span>
+          <div class="time-box"><span id="timeMin">00</span></div>
+          <span class="time-separator">:</span>
+          <div class="time-box"><span id="timeSec">00</span></div>
+        </div>
+
+        <div class="clock-buttons">
+          <button id="btnStart" disabled>定位中…</button>
+          <button id="btnEnd" disabled>定位中…</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">
+          <span>📋 今日打卡紀錄</span>
+          <button type="button" class="refresh-hint-btn" onclick="refreshTodayRecords()">點此更新</button>
+        </div>
+        <div id="todayRecords"><div class="records-empty">正在載入紀錄…</div></div>
+      </div>
+
+      <button id="btnApprove">查看 | 簽核</button>
+    </section>
+
+    <!-- ==================== 頁面 2：請假系統 ==================== -->
+    <section id="main-leave" class="main-page">
+      <div class="sub-nav">
+        <button type="button" class="sub-nav-btn active" data-sub="home" onclick="switchLeaveSub('home')">特休總覽</button>
+        <button type="button" class="sub-nav-btn" data-sub="apply" onclick="switchLeaveSub('apply')">我要請假</button>
+        <button type="button" class="sub-nav-btn" data-sub="records" onclick="switchLeaveSub('records')">請假紀錄</button>
+      </div>
+
+      <!-- 請假子頁 1：總覽 -->
+      <div id="leave-sub-home" class="leave-subpage active">
+        <div class="hero-card">
+          <div class="hero-top">
+            <span>可用特休假額度</span>
+            <span class="hero-badge">特休總覽</span>
+          </div>
+          <div class="hero-num" id="heroRemain">--<span>小時</span></div>
+          <div class="progress-track">
+            <div class="progress-fill" id="heroProgress"></div>
+          </div>
+          <div class="hero-footer">
+            <span id="heroTotal">總額：-- h</span>
+            <span id="heroUsed">已申請：-- h</span>
+          </div>
+        </div>
+
+        <div class="action-grid">
+          <button type="button" class="action-btn-card" onclick="switchLeaveSub('apply')">
+            <div class="action-icon" style="background:#dcfce7;color:#15803d;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+            </div>
+            <div>
+              <div class="action-title">我要請假</div>
+              <div class="action-desc">單日 / 多日 / 加班補休</div>
+            </div>
+          </button>
+
+          <button type="button" class="action-btn-card" onclick="switchLeaveSub('records')">
+            <div class="action-icon" style="background:#dbeafe;color:#1d4ed8;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </div>
+            <div>
+              <div class="action-title">查看請假紀錄</div>
+              <div class="action-desc">簽核狀態與時數明細</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="section-heading">
+          <span>最近請假動態</span>
+          <button type="button" class="refresh-hint-btn" onclick="switchLeaveSub('records')">看全部 ›</button>
+        </div>
+        <div id="homeRecentList"></div>
+      </div>
+
+      <!-- 請假子頁 2：申請 -->
+      <div id="leave-sub-apply" class="leave-subpage">
+        <div class="notice-banner">
+          <span>ℹ️</span>
+          <span>一般假別依排班表計算；選「加班」或「補休」則按實際起迄時間計算，支援多日申請。</span>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <label for="leaveType">請假假別</label>
+            <select id="leaveType"></select>
+          </div>
+          <div class="field">
+            <label for="leaveReason">請假事由</label>
+            <textarea id="leaveReason" rows="2" placeholder="請簡述請假原因（可點下方按鈕快填）"></textarea>
+            <div class="reason-chips">
+              <button type="button" class="chip" onclick="fillReason('處理私事')">處理私事</button>
+              <button type="button" class="chip" onclick="fillReason('身體不適就醫休息')">身體不適</button>
+              <button type="button" class="chip" onclick="fillReason('家庭事務')">家庭事務</button>
+              <button type="button" class="chip" onclick="fillReason('休假調適')">休假調適</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="field grid-1">
+            <div>
+              <label for="leaveStartDate">開始日期</label>
+              <input type="date" id="leaveStartDate">
+            </div>
+            <div>
+              <label for="leaveStartTime">開始時間</label>
+              <input type="time" id="leaveStartTime" value="09:00">
+            </div>
+            <div>
+              <label for="leaveEndDate">結束日期</label>
+              <input type="date" id="leaveEndDate">
+            </div>
+            <div>
+              <label for="leaveEndTime">結束時間</label>
+              <input type="time" id="leaveEndTime" value="18:00">
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>預估請假時數</span>
+            <span class="summary-hours" id="calcHoursText">0.00 小時</span>
+          </div>
+          <div class="summary-row" id="applyRemainRow" style="display:none;">
+            <span>申請後剩餘特休</span>
+            <span id="applyRemainAfter" style="font-weight:800;">-- 小時</span>
+          </div>
+          <div id="applyAlert" class="alert-inline"></div>
+        </div>
+
+        <button type="button" class="big-submit-btn" id="btnSubmitLeave">確認送出請假申請</button>
+      </div>
+
+      <!-- 請假子頁 3：紀錄 -->
+      <div id="leave-sub-records" class="leave-subpage">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiCount">0</div>
+            <div class="kpi-label">篩選筆數</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val blue" id="kpiHours">0h</div>
+            <div class="kpi-label">累計時數</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val orange" id="kpiPending">0</div>
+            <div class="kpi-label">待簽核</div>
+          </div>
+        </div>
+
+        <div class="type-stats-scroll" id="typeStatsBar"></div>
+
+        <div class="filter-box">
+          <div class="search-input-wrap">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="recSearch" placeholder="搜尋假別、事由或日期...">
+          </div>
+
+          <div class="filter-selects">
+            <select id="recMonthFilter"><option value="ALL">全部月份</option></select>
+            <select id="recTypeFilter"><option value="ALL">全部假別</option></select>
+          </div>
+
+          <div class="status-pills" id="statusPills">
+            <button type="button" class="status-pill active" data-status="ALL">全部</button>
+            <button type="button" class="status-pill" data-status="未簽核">未簽核</button>
+            <button type="button" class="status-pill" data-status="簽核中">簽核中</button>
+            <button type="button" class="status-pill" data-status="已簽核">已簽核</button>
+          </div>
+        </div>
+
+        <div id="recordsGroupedList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 頁面 3：補打卡 / 考勤紀錄 ==================== -->
+    <section id="main-makeup" class="main-page">
+      <div class="card">
+        <h3 class="section-heading">今日考勤狀態</h3>
+        <div class="today-grid">
+          <div class="today-item">
+            <div id="todayStart" class="time">--</div>
+            <div class="label">上班</div>
+          </div>
+          <div class="today-item">
+            <div id="todayEnd" class="time">--</div>
+            <div class="label">下班</div>
+          </div>
+        </div>
+        <div id="todayMsg" class="todayMsg blue">載入中...</div>
+      </div>
+
+      <div class="card">
+        <div class="makeup-header-row">
+          <h3 class="section-heading" style="margin-bottom:0;">打卡紀錄查詢</h3>
+          <button type="button" id="btnMakeupModal" class="btn-makeup-open">📝 忘刷補打</button>
+        </div>
+
+        <div class="makeup-filter-grid">
+          <div class="makeup-date-pair">
+            <input type="date" id="makeupStartDate" aria-label="開始日期">
+            <input type="date" id="makeupEndDate" aria-label="結束日期">
+          </div>
+          <div class="makeup-btn-pair">
+            <button type="button" id="btnMakeupSearch" class="btn-query">查詢紀錄</button>
+            <button type="button" id="btnMakeupClear" class="btn-clear">清除條件</button>
+          </div>
+        </div>
+
+        <div id="makeupRecordList">
+          <div class="records-empty">載入中...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 頁面 4：薪資查詢 ==================== -->
+    <section id="main-salary" class="main-page">
+      <div class="salary-login-card" id="salaryLoginCard">
+        <div class="salary-main-title">💰 員工薪資查詢</div>
+        <div id="salaryGreeting" class="salary-greeting">讀取身分中...</div>
+        <div id="salaryDateDisplay" class="salary-date"></div>
+
+        <div class="salary-code-box" id="salaryCodeBox" style="display:none;">
+          <input type="password" id="salaryUid" placeholder="請輸入查詢代碼">
+          <button type="button" class="salary-query-btn" id="salaryQueryBtn" onclick="querySalary()">查詢薪資明細</button>
+        </div>
+
+        <div id="salaryPrecheckMsg" style="margin-top:16px;font-size:20px;font-weight:700;color:var(--text-sub);"></div>
+      </div>
+
+      <div id="salaryResult" style="margin-top:16px;"></div>
+    </section>
+
+  </main>
+
+  <!-- 底部 4 大功能導覽列 -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-tab active" data-main="clock" onclick="switchMainTab('clock')">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+      </svg>
+      <span>打卡</span>
+    </button>
+
+    <button type="button" class="nav-tab" data-main="leave" onclick="switchMainTab('leave')">
+      <span class="nav-badge" id="navPendingBadge">0</span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      <span>請假</span>
+    </button>
+
+    <button type="button" class="nav-tab" data-main="makeup" onclick="switchMainTab('makeup')">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+      </svg>
+      <span>補打卡</span>
+    </button>
+
+    <button type="button" class="nav-tab" data-main="salary" onclick="switchMainTab('salary')">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+      </svg>
+      <span>薪資</span>
+    </button>
+  </nav>
+
+  <!-- 請假明細 Bottom Sheet -->
+  <div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeDetail()">
+    <div class="detail-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h3 style="margin:0;font-size:24px;font-weight:800;" id="detailTitle">請假明細</h3>
+        <span class="badge" id="detailBadge">--</span>
+      </div>
+      <div class="stepper" id="detailStepper"></div>
+      <div class="detail-table">
+        <div class="detail-row"><span>員工姓名</span><span id="dName">--</span></div>
+        <div class="detail-row"><span>假別</span><span id="dType">--</span></div>
+        <div class="detail-row"><span>開始時間</span><span id="dStart">--</span></div>
+        <div class="detail-row"><span>結束時間</span><span id="dEnd">--</span></div>
+        <div class="detail-row"><span>累計時數</span><span id="dHours" style="color:var(--primary);">--</span></div>
+        <div class="detail-row"><span>請假事由</span><span id="dReason">--</span></div>
+      </div>
+      <button type="button" class="close-detail-btn" onclick="closeDetail()">關閉明細</button>
+    </div>
   </div>
 
-  <div class="dashboard-card">
-    <div class="clock-container">
-      <div class="time-box"><span id="timeHour">00</span></div>
-      <span class="time-separator">:</span>
-      <div class="time-box"><span id="timeMin">00</span></div>
-      <span class="time-separator">:</span>
-      <div class="time-box"><span id="timeSec">00</span></div>
-    </div>
-
-    <div class="buttons-container">
-      <button id="btnStart" disabled>定位中…</button>
-      <button id="btnEnd" disabled>定位中…</button>
-    </div>
-  </div>
-
-  <div class="section-container">
-    <div class="section-title" onclick="refreshTodayRecords()">
-      <span>📋 今日打卡紀錄</span>
-      <span class="refresh-hint">點擊重整</span>
-    </div>
-    <div id="todayRecords"><div class="records-empty">正在載入紀錄…</div></div>
-  </div>
-
-  <button id="btnApprove">查看 | 簽核</button>
 </div>
- 
+
 <script>
-const API_ENDPOINT = "https://script.google.com/macros/s/AKfycbyIv9caRruu3RpfVq77UephHwg8CqHaNrvFKW1KtsXqLePVRkvg_wfhDZQH1XoNcHlC/exec";
-const LIFF_ID = "2008786085-L1CtKqqv";
+/* =========================================================
+   統一 API 與 LIFF 設定
+========================================================= */
+const LIFF_ID     = "2008786085-L1CtKqqv"; // 統一入口 LIFF ID（預設使用專業打卡系統之 LIFF ID）
+const CLOCK_API   = "https://script.google.com/macros/s/AKfycbyIv9caRruu3RpfVq77UephHwg8CqHaNrvFKW1KtsXqLePVRkvg_wfhDZQH1XoNcHlC/exec";
+const APPROVE_URL = "https://script.google.com/macros/s/AKfycbz1FavWzmy5sl8iFCRfp7ZHQ_3EdFhTw_M093XAtq8ISIn9jiWrujfgZjjqRZxorTdkLQ/exec";
+const LEAVE_API   = "https://script.google.com/macros/s/AKfycbyMpjmW5dbBJchWfK_FK6Ct2KeUK3h2KSd1fYs8fAX9IPEzeNoLKjD7YeATbOwTP22V3g/exec";
+const MAKEUP_API  = "https://script.google.com/macros/s/AKfycbzJtZdjh31h1mGHv_j6RhVutDNmaK2eVmFQDH23Sa3Mk8Zg0eB6GZyh7Dhh35l-1Bs/exec";
+const SALARY_API  = "https://script.google.com/macros/s/AKfycbzCGnlurATtmipIZBZepRwWzQeRTKOV5DqEdA4IjWHHGY-MT4fuQAZqUC729tLsYVD5/exec";
+
 const STATIC_CACHE_KEY = "smart_clock_static_v1";
 
-// 腳本載入立刻發送 ping 喚醒 GAS 容器（不等待 window.onload）
-fetch(`${API_ENDPOINT}?ping=1`, { cache: "no-store" }).catch(() => {});
+// 腳本載入立刻發送 ping 喚醒打卡 GAS 容器
+fetch(`${CLOCK_API}?ping=1`, { cache: "no-store" }).catch(() => {});
 
+/* =========================================================
+   全域共用狀態
+========================================================= */
 let userId = "", userName = "";
+let currentMainTab = "clock";
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+async function fetchWithTimeout(url, options = {}, timeout = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function getTodayString() {
+  const d = new Date();
+  return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function toLocalDateInput(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/* =========================================================
+   頂部時鐘與日期
+========================================================= */
+const userInfoEl = document.getElementById("userInfo");
+const userAvatarEl = document.getElementById("userAvatar");
+const headerDateEl = document.getElementById("headerDate");
+
+function updateDateTime() {
+  const now = new Date();
+  document.getElementById("timeHour").textContent = String(now.getHours()).padStart(2, "0");
+  document.getElementById("timeMin").textContent = String(now.getMinutes()).padStart(2, "0");
+  document.getElementById("timeSec").textContent = String(now.getSeconds()).padStart(2, "0");
+
+  const dateStr = now.toLocaleDateString("zh-TW", { year: "numeric", month: "2-digit", day: "2-digit" });
+  const weekdayStr = now.toLocaleDateString("zh-TW", { weekday: "long" });
+  headerDateEl.textContent = `${dateStr} (${weekdayStr})`;
+}
+setInterval(updateDateTime, 1000);
+updateDateTime();
+
+/* =========================================================
+   主分頁切換與全域重整
+========================================================= */
+function switchMainTab(tab) {
+  currentMainTab = tab;
+  document.querySelectorAll(".main-page").forEach(p => p.classList.remove("active"));
+  document.getElementById(`main-${tab}`).classList.add("active");
+  document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.main === tab));
+  document.getElementById("appMain").scrollTop = 0;
+
+  if (tab === "leave") renderLeaveAll();
+  if (tab === "makeup") {
+    if (!makeupLoadedOnce && userId) loadMakeupAll();
+  }
+  if (tab === "salary") {
+    if (!salaryCheckedOnce && userId) checkSalaryAccess();
+  }
+}
+
+document.getElementById("btnGlobalRefresh").addEventListener("click", async () => {
+  if (!userId) return;
+  const icon = document.getElementById("refreshIcon");
+  icon.classList.add("spin");
+  try {
+    if (currentMainTab === "clock") {
+      await Promise.all([loadInitAppData(userId), preloadIP()]);
+    } else if (currentMainTab === "leave") {
+      await refreshLeaveData();
+    } else if (currentMainTab === "makeup") {
+      await loadMakeupAll();
+    } else if (currentMainTab === "salary") {
+      await checkSalaryAccess();
+    }
+  } finally {
+    icon.classList.remove("spin");
+  }
+});
+
+/* =========================================================
+   模組一：專業人資打卡管理系統（完全移植第 5 份邏輯）
+========================================================= */
 let dataReady = false;
 let statusLoaded = false;
-let isSubmitting = false;
+let isSubmittingClock = false;
 
 let MANAGERS = [];
 let COMPANIES = [];
@@ -356,626 +1328,1310 @@ let lastRangeStatus = null;
 
 const btnStart = document.getElementById("btnStart");
 const btnEnd = document.getElementById("btnEnd");
-const userInfo = document.getElementById("userInfo");
-const userAvatar = document.getElementById("userAvatar");
 const statusInfo = document.getElementById("statusInfo");
-const headerDate = document.getElementById("headerDate");
-const todayRecords = document.getElementById("todayRecords");
+const todayRecordsEl = document.getElementById("todayRecords");
 
-// ====== 讀取前端本地靜態快取（秒開公司據點與主管名單） ======
+// 讀取本地靜態快取
 try {
-    const rawStatic = localStorage.getItem(STATIC_CACHE_KEY);
-    if (rawStatic) {
-        const parsed = JSON.parse(rawStatic);
-        if (Array.isArray(parsed.companies)) COMPANIES = parsed.companies;
-        if (Array.isArray(parsed.managers)) MANAGERS = parsed.managers;
-    }
+  const rawStatic = localStorage.getItem(STATIC_CACHE_KEY);
+  if (rawStatic) {
+    const parsed = JSON.parse(rawStatic);
+    if (Array.isArray(parsed.companies)) COMPANIES = parsed.companies;
+    if (Array.isArray(parsed.managers)) MANAGERS = parsed.managers;
+  }
 } catch (_) {}
 
 function saveStaticCache() {
-    try {
-        localStorage.setItem(STATIC_CACHE_KEY, JSON.stringify({
-            companies: COMPANIES,
-            managers: MANAGERS,
-            ts: Date.now()
-        }));
-    } catch (_) {}
+  try {
+    localStorage.setItem(STATIC_CACHE_KEY, JSON.stringify({
+      companies: COMPANIES,
+      managers: MANAGERS,
+      ts: Date.now()
+    }));
+  } catch (_) {}
 }
-
-// ====== Fetch Timeout 輔助函式 ======
-async function fetchWithTimeout(url, options = {}, timeout = 8000) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeout);
-    try {
-        return await fetch(url, { ...options, signal: controller.signal });
-    } finally {
-        clearTimeout(timer);
-    }
-}
-
-// ====== 更新日期時間與星期 ======
-function updateDateTime() {
-    const now = new Date();
-    document.getElementById("timeHour").textContent = String(now.getHours()).padStart(2, '0');
-    document.getElementById("timeMin").textContent = String(now.getMinutes()).padStart(2, '0');
-    document.getElementById("timeSec").textContent = String(now.getSeconds()).padStart(2, '0');
-
-    const dateStr = now.toLocaleDateString("zh-TW", { year: 'numeric', month: '2-digit', day: '2-digit' });
-    const weekdayStr = now.toLocaleDateString("zh-TW", { weekday: 'long' });
-    headerDate.textContent = `${dateStr} (${weekdayStr})`;
-}
-setInterval(updateDateTime, 1000);
-updateDateTime();
 
 function setButtonsLock(lock, textStart = "上班", textEnd = "下班") {
-    if (isSubmitting) return;
-    btnStart.disabled = lock;
-    btnEnd.disabled = lock;
-    btnStart.textContent = textStart;
-    btnEnd.textContent = textEnd;
+  if (isSubmittingClock) return;
+  btnStart.disabled = lock;
+  btnEnd.disabled = lock;
+  btnStart.textContent = textStart;
+  btnEnd.textContent = textEnd;
 }
 
-function getTodayString() {
-    const d = new Date();
-    return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
-}
-
-// ====== IP 預載（不阻塞定位） ======
 async function preloadIP() {
-    try {
-        const res = await fetchWithTimeout("https://api.ipify.org?format=json", { cache: "no-store" }, 1500);
-        const data = await res.json();
-        if (data && data.ip) {
-            cachedIP = data.ip;
-        }
-    } catch (_) {}
-    ipChecked = true;
-    evaluateLocalStatus();
+  try {
+    const res = await fetchWithTimeout("https://api.ipify.org?format=json", { cache: "no-store" }, 1500);
+    const data = await res.json();
+    if (data && data.ip) cachedIP = data.ip;
+  } catch (_) {}
+  ipChecked = true;
+  evaluateLocalStatus();
 }
 function getIP() { return cachedIP || ""; }
 
-// ====== Haversine 距離計算（本地 0ms 核對公司據點） ======
 function calcDistance(lat1, lng1, lat2, lng2) {
-    const R = 6371000;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLng = (lng2 - lng1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) ** 2 +
-              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-              Math.sin(dLng / 2) ** 2;
-    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function checkCompanyLocal(lat, lng, ip) {
-    let nearest = null;
-    let distance = null;
-    let ipMatched = false;
-    const cleanIp = String(ip || "").trim();
+  let nearest = null;
+  let distance = null;
+  let ipMatched = false;
+  const cleanIp = String(ip || "").trim();
 
-    for (let i = 0; i < COMPANIES.length; i++) {
-        const c = COMPANIES[i];
-        if (cleanIp && Array.isArray(c.ips) && c.ips.includes(cleanIp)) {
-            ipMatched = true;
-            nearest = c;
-            distance = 0;
-            break;
-        }
-        if (lat !== null && lng !== null) {
-            const d = calcDistance(c.lat, c.lng, lat, lng);
-            if (distance === null || d < distance) {
-                distance = d;
-                nearest = c;
-            }
-        }
+  for (let i = 0; i < COMPANIES.length; i++) {
+    const c = COMPANIES[i];
+    if (cleanIp && Array.isArray(c.ips) && c.ips.includes(cleanIp)) {
+      ipMatched = true;
+      nearest = c;
+      distance = 0;
+      break;
     }
+    if (lat !== null && lng !== null) {
+      const d = calcDistance(c.lat, c.lng, lat, lng);
+      if (distance === null || d < distance) {
+        distance = d;
+        nearest = c;
+      }
+    }
+  }
 
-    const canClockIn = ipMatched || (nearest && distance !== null && distance <= nearest.allow);
-    return {
-        nearestCompany: nearest,
-        distance: distance !== null ? Math.round(distance) : null,
-        ipMatched,
-        rangeStatus: canClockIn ? "有效打卡區" : "無效打卡區"
-    };
+  const canClockIn = ipMatched || (nearest && distance !== null && distance <= nearest.allow);
+  return {
+    nearestCompany: nearest,
+    distance: distance !== null ? Math.round(distance) : null,
+    ipMatched,
+    rangeStatus: canClockIn ? "有效打卡區" : "無效打卡區"
+  };
 }
 
-// ====== 本地即時判斷打卡區狀態（0ms，免等後端） ======
 function evaluateLocalStatus() {
-    if (!COMPANIES.length) return; // 尚未拿到任何據點清單（僅首次開啟時發生）
+  if (!COMPANIES.length) return;
 
-    const cleanIp = getIP();
-    const hasGPS = lastGPS !== null;
+  const cleanIp = getIP();
+  const hasGPS = lastGPS !== null;
+  const check = checkCompanyLocal(hasGPS ? lastGPS.lat : null, hasGPS ? lastGPS.lng : null, cleanIp);
 
-    // 1. 先檢查 IP 是否命中公司據點（IP 命中即秒開，不必等室內 GPS）
-    const check = checkCompanyLocal(hasGPS ? lastGPS.lat : null, hasGPS ? lastGPS.lng : null, cleanIp);
-
-    if (check.ipMatched) {
-        lastRangeStatus = "有效打卡區";
-        statusLoaded = true;
-        statusInfo.style.background = "#2ecc71";
-        statusInfo.textContent = "有效打卡區";
-        setButtonsLock(false, "上班", "下班");
-        return;
-    }
-
-    // 2. IP 未命中且 GPS 尚未就緒
-    if (!hasGPS) {
-        if (gpsErrorState) {
-            lastRangeStatus = "無效打卡區";
-            statusLoaded = true;
-            statusInfo.style.background = "#e74c3c";
-            statusInfo.textContent = "未取得定位";
-            if (isManager) {
-                setButtonsLock(false, "上班 (主管)", "下班 (主管)");
-            } else {
-                setButtonsLock(true, "請開啟定位", "請開啟定位");
-            }
-        } else if (isManager) {
-            // 主管免等定位即可操作
-            lastRangeStatus = "無效打卡區";
-            statusLoaded = true;
-            statusInfo.style.background = "#95a5a6";
-            statusInfo.textContent = "定位中…";
-            setButtonsLock(false, "上班 (主管)", "下班 (主管)");
-        } else {
-            statusInfo.style.background = "#95a5a6";
-            statusInfo.textContent = "定位中…";
-            setButtonsLock(true, "定位中…", "定位中…");
-        }
-        return;
-    }
-
-    // 3. 已有 GPS：顯示距離與有效/無效狀態
-    lastRangeStatus = check.rangeStatus;
+  if (check.ipMatched) {
+    lastRangeStatus = "有效打卡區";
     statusLoaded = true;
+    statusInfo.style.background = "#16a34a";
+    statusInfo.textContent = "有效打卡區";
+    setButtonsLock(false, "上班", "下班");
+    return;
+  }
 
-    if (check.rangeStatus === "有效打卡區") {
-        statusInfo.style.background = "#2ecc71";
-        statusInfo.textContent = "有效打卡區";
-        setButtonsLock(false, "上班", "下班");
+  if (!hasGPS) {
+    if (gpsErrorState) {
+      lastRangeStatus = "無效打卡區";
+      statusLoaded = true;
+      statusInfo.style.background = "#dc2626";
+      statusInfo.textContent = "未取得定位";
+      if (isManager) setButtonsLock(false, "上班 (主管)", "下班 (主管)");
+      else setButtonsLock(true, "請開啟定位", "請開啟定位");
+    } else if (isManager) {
+      lastRangeStatus = "無效打卡區";
+      statusLoaded = true;
+      statusInfo.style.background = "#64748b";
+      statusInfo.textContent = "定位中…";
+      setButtonsLock(false, "上班 (主管)", "下班 (主管)");
     } else {
-        statusInfo.style.background = "#e74c3c";
-        const distText = check.distance !== null ? ` (${check.distance} 公尺)` : "";
-        statusInfo.textContent = "無效打卡區" + distText;
-        if (isManager) {
-            setButtonsLock(false, "上班 (主管)", "下班 (主管)");
-        } else {
-            setButtonsLock(true, "上班", "下班");
-        }
+      statusInfo.style.background = "#64748b";
+      statusInfo.textContent = "定位中…";
+      setButtonsLock(true, "定位中…", "定位中…");
     }
+    return;
+  }
+
+  lastRangeStatus = check.rangeStatus;
+  statusLoaded = true;
+
+  if (check.rangeStatus === "有效打卡區") {
+    statusInfo.style.background = "#16a34a";
+    statusInfo.textContent = "有效打卡區";
+    setButtonsLock(false, "上班", "下班");
+  } else {
+    statusInfo.style.background = "#dc2626";
+    const distText = check.distance !== null ? ` (${check.distance}公尺)` : "";
+    statusInfo.textContent = "無效打卡區" + distText;
+    if (isManager) setButtonsLock(false, "上班 (主管)", "下班 (主管)");
+    else setButtonsLock(true, "上班", "下班");
+  }
 }
 
-// ====== GPS 追蹤 ======
 function initGPSWatcher() {
-    if (!navigator.geolocation) {
-        gpsErrorState = true;
-        evaluateLocalStatus();
-        return;
+  if (!navigator.geolocation) {
+    gpsErrorState = true;
+    evaluateLocalStatus();
+    return;
+  }
+  navigator.geolocation.watchPosition(pos => {
+    gpsErrorState = false;
+    lastGPS = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    evaluateLocalStatus();
+  }, err => {
+    console.warn("GPS錯誤:", err);
+    if (!lastGPS) {
+      gpsErrorState = true;
+      evaluateLocalStatus();
     }
-    navigator.geolocation.watchPosition(pos => {
-        gpsErrorState = false;
-        lastGPS = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        evaluateLocalStatus();
-    }, err => {
-        console.warn("GPS錯誤:", err);
-        if (!lastGPS) {
-            gpsErrorState = true;
-            evaluateLocalStatus();
-        }
-    }, {
-        enableHighAccuracy: true,
-        maximumAge: 5000,
-        timeout: 6000
-    });
+  }, {
+    enableHighAccuracy: true,
+    maximumAge: 5000,
+    timeout: 6000
+  });
 }
 
-// ====== 渲染今日打卡紀錄 ======
 function renderTodayRecords(data) {
-    if (!data || !data.length) {
-        todayRecords.innerHTML = `<div class="records-empty">今日尚無打卡紀錄</div>`;
-        return;
-    }
+  if (!data || !data.length) {
+    todayRecordsEl.innerHTML = `<div class="records-empty">今日尚無打卡紀錄</div>`;
+    return;
+  }
 
-    const recordsHTML = data.map(r => {
-        let color = r.status === "下班" ? "#2ecc71" : "#3498db";
-        if (r.company && r.company.includes("錯誤")) color = "#e67e22";
-
-        return `
-            <div class="record-item" style="border-left-color: ${color};">
-              <div class="record-info">
-                <div class="record-status">${r.status}</div>
-                <div class="record-details">${r.company || "未知位置"}</div>
-              </div>
-              <div class="record-time" style="color: ${color};">${r.time}</div>
-            </div>
-        `;
-    }).join("");
-
-    todayRecords.innerHTML = recordsHTML;
+  todayRecordsEl.innerHTML = data.map(r => {
+    let color = r.status === "下班" ? "#16a34a" : "#2563eb";
+    if (r.company && r.company.includes("錯誤")) color = "#d97706";
+    return `
+      <div class="clock-record-item" style="border-left-color: ${color};">
+        <div>
+          <div class="clock-record-status">${escapeHtml(r.status)}</div>
+          <div class="clock-record-details">地點：${escapeHtml(r.company || "未知位置")}</div>
+        </div>
+        <div class="clock-record-time" style="color: ${color};">${escapeHtml(r.time)}</div>
+      </div>
+    `;
+  }).join("");
 }
 
-// ====== 單次合併初始化請求 (主管 + 據點 + 今日紀錄) ======
 async function loadInitAppData(uid) {
-    try {
-        const res = await fetchWithTimeout(
-            `${API_ENDPOINT}?action=initApp&userId=${encodeURIComponent(uid)}`,
-            { cache: "no-store" },
-            7000
-        );
-        const data = await res.json();
+  try {
+    const res = await fetchWithTimeout(
+      `${CLOCK_API}?action=initApp&userId=${encodeURIComponent(uid)}`,
+      { cache: "no-store" },
+      7000
+    );
+    const data = await res.json();
 
-        if (Array.isArray(data.managers)) {
-            MANAGERS = data.managers;
-        }
-        if (Array.isArray(data.companies)) {
-            COMPANIES = data.companies;
-        }
-        saveStaticCache();
+    if (Array.isArray(data.managers)) MANAGERS = data.managers;
+    if (Array.isArray(data.companies)) COMPANIES = data.companies;
+    saveStaticCache();
 
-        isManager = MANAGERS.includes(uid);
-        if (isManager) {
-            document.getElementById("btnApprove").style.display = "block";
-        }
+    isManager = MANAGERS.includes(uid);
+    document.getElementById("btnApprove").style.display = isManager ? "block" : "none";
 
-        if (Array.isArray(data.todayRecords)) {
-            renderTodayRecords(data.todayRecords);
-        }
-        dataReady = true;
-        evaluateLocalStatus();
-    } catch (err) {
-        console.error("initApp 載入失敗:", err);
-        todayRecords.innerHTML = `<div class="records-empty" style="color:#e74c3c;">資料載入失敗，點擊上方重整</div>`;
-    }
+    if (Array.isArray(data.todayRecords)) renderTodayRecords(data.todayRecords);
+    dataReady = true;
+    evaluateLocalStatus();
+  } catch (err) {
+    console.error("initApp 載入失敗:", err);
+    todayRecordsEl.innerHTML = `<div class="records-empty" style="color:#b91c1c;">資料載入失敗，請點右上角重整</div>`;
+  }
 }
 
 async function updateTodayRecords(forceRefresh = false) {
-    if (!userId) return;
-    try {
-        const url = `${API_ENDPOINT}?action=getToday&userId=${encodeURIComponent(userId)}&date=${getTodayString()}` +
-                    (forceRefresh ? "&refresh=1" : "");
-        const res = await fetchWithTimeout(url, { cache: "no-store" }, 6000);
-        const data = await res.json();
-        renderTodayRecords(data);
-    } catch (err) {
-        console.error(err);
-        todayRecords.innerHTML = `<div class="records-empty" style="color: #e74c3c;">今日打卡紀錄讀取失敗</div>`;
-    }
+  if (!userId) return;
+  try {
+    const url = `${CLOCK_API}?action=getToday&userId=${encodeURIComponent(userId)}&date=${getTodayString()}` +
+                (forceRefresh ? "&refresh=1" : "");
+    const res = await fetchWithTimeout(url, { cache: "no-store" }, 6000);
+    const data = await res.json();
+    renderTodayRecords(data);
+  } catch (err) {
+    console.error(err);
+    todayRecordsEl.innerHTML = `<div class="records-empty" style="color:#b91c1c;">今日打卡紀錄讀取失敗</div>`;
+  }
 }
 
 function refreshTodayRecords() {
-    todayRecords.innerHTML = `<div class="records-empty">正在更新紀錄…</div>`;
-    updateTodayRecords(true);
+  todayRecordsEl.innerHTML = `<div class="records-empty">正在更新紀錄…</div>`;
+  updateTodayRecords(true);
 }
 
-function applyProfileUI(name, pictureUrl, uid) {
-    userId = uid;
-    userName = name || "員工";
-    userInfo.textContent = `${userName} 您好`;
-
-    if (pictureUrl) {
-        userAvatar.innerHTML = `<img src="${pictureUrl}" alt="avatar" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
-    } else if (userName) {
-        userAvatar.textContent = userName.charAt(0);
-    }
-
-    isManager = MANAGERS.includes(userId);
-    if (isManager) {
-        document.getElementById("btnApprove").style.display = "block";
-    }
-}
-
-// ====== LINE Flex 訊息組裝與自動重試傳送 ======
 function buildFlexMessages(record) {
-    const safeName = String(record.userName || "員工").trim() || "員工";
-    const safeStatus = String(record.status || "打卡").trim() || "打卡";
-    const safeDate = String(record.date || getTodayString()).trim();
-    const safeTime = String(record.time || "00:00:00").trim();
-    const safeCompany = String(record.company || "未知位置").trim() || "未知位置";
+  const safeName = String(record.userName || "員工").trim() || "員工";
+  const safeStatus = String(record.status || "打卡").trim() || "打卡";
+  const safeDate = String(record.date || getTodayString()).trim();
+  const safeTime = String(record.time || "00:00:00").trim();
+  const safeCompany = String(record.company || "未知位置").trim() || "未知位置";
 
-    let headerColor = "#3498db";
-    if (safeStatus === "下班") headerColor = "#2ecc71";
-    if (record.rangeStatus !== "有效打卡區") headerColor = "#e67e22";
+  let headerColor = "#3498db";
+  if (safeStatus === "下班") headerColor = "#2ecc71";
+  if (record.rangeStatus !== "有效打卡區") headerColor = "#e67e22";
 
-    const reasonText = record.rangeStatus !== "有效打卡區" ? "異常原因：超出打卡區" : "";
-    return [{
-        type: 'flex',
-        altText: `【打卡通知】${safeStatus}成功`,
-        contents: {
-            type: "bubble",
-            header: {
-                type: "box", layout: "vertical",
-                contents: [{ type: "text", text: `${safeName} 已打卡`, weight: "bold", size: "lg", color: "#ffffff" }],
-                backgroundColor: headerColor, paddingAll: "12px"
-            },
-            body: {
-                type: "box", layout: "vertical", spacing: "md",
-                contents: [
-                    { type: "text", text: `狀態：${safeStatus}` },
-                    { type: "text", text: `時間：${safeDate} ${safeTime}` },
-                    { type: "text", text: `位置：${safeCompany}` },
-                    ...(reasonText ? [{ type: "text", text: reasonText, color: "#e67e22" }] : [])
-                ]
-            }
-        }
-    }];
+  const reasonText = record.rangeStatus !== "有效打卡區" ? "異常原因：超出打卡區" : "";
+  return [{
+    type: "flex",
+    altText: `【打卡通知】${safeStatus}成功`,
+    contents: {
+      type: "bubble",
+      header: {
+        type: "box",
+        layout: "vertical",
+        contents: [{ type: "text", text: `${safeName} 已打卡`, weight: "bold", size: "lg", color: "#ffffff" }],
+        backgroundColor: headerColor,
+        paddingAll: "12px"
+      },
+      body: {
+        type: "box",
+        layout: "vertical",
+        spacing: "md",
+        contents: [
+          { type: "text", text: `狀態：${safeStatus}` },
+          { type: "text", text: `時間：${safeDate} ${safeTime}` },
+          { type: "text", text: `位置：${safeCompany}` },
+          ...(reasonText ? [{ type: "text", text: reasonText, color: "#e67e22" }] : [])
+        ]
+      }
+    }
+  }];
 }
 
 async function sendSelfMessageWithRetry(record, retries = 2) {
-    if (typeof liff === "undefined" || !liff.isInClient()) {
-        return { sent: false, reason: "not_in_client" };
-    }
+  if (typeof liff === "undefined" || !liff.isInClient()) return { sent: false, reason: "not_in_client" };
+  const ctx = liff.getContext ? liff.getContext() : null;
+  if (ctx && (ctx.type === "none" || ctx.type === "external")) return { sent: false, reason: "no_chat_context" };
 
-    const ctx = liff.getContext ? liff.getContext() : null;
-    if (ctx && (ctx.type === "none" || ctx.type === "external")) {
-        return { sent: false, reason: "no_chat_context" };
+  const messages = buildFlexMessages(record);
+  let lastErr = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      await liff.sendMessages(messages);
+      return { sent: true };
+    } catch (err) {
+      lastErr = err;
+      if (attempt < retries) await new Promise(r => setTimeout(r, 300 * (attempt + 1)));
     }
-
-    const messages = buildFlexMessages(record);
-    let lastErr = null;
-
-    for (let attempt = 0; attempt <= retries; attempt++) {
-        try {
-            await liff.sendMessages(messages);
-            return { sent: true };
-        } catch (err) {
-            lastErr = err;
-            console.warn(`LINE 訊息傳送第 ${attempt + 1} 次失敗:`, err);
-            if (attempt < retries) {
-                await new Promise(resolve => setTimeout(resolve, 300 * (attempt + 1)));
-            }
-        }
-    }
-    return { sent: false, reason: "send_failed", error: lastErr };
+  }
+  return { sent: false, reason: "send_failed", error: lastErr };
 }
 
 async function showClockResultAndSendMsg(title, iconType, detailHtml, record) {
-    Swal.fire({
-        icon: iconType,
-        title: title,
-        html: `
-            ${detailHtml}
-            <div id="msgSendStatus" class="msg-status-box">
-                ⏳ 正在傳送 LINE 打卡通知...
-            </div>
-        `,
-        showConfirmButton: false,
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        backdrop: "rgba(0,0,0,0.5)",
-        customClass: { popup: 'custom-swal-popup' }
-    });
+  Swal.fire({
+    icon: iconType,
+    title: title,
+    html: `
+      ${detailHtml}
+      <div id="msgSendStatus" class="msg-status-box">⏳ 正在傳送 LINE 打卡通知...</div>
+    `,
+    showConfirmButton: false,
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    backdrop: "rgba(15, 23, 42, 0.55)",
+    customClass: { popup: "custom-swal-popup" }
+  });
 
-    const res = await sendSelfMessageWithRetry(record, 2);
-    const statusBox = document.getElementById("msgSendStatus");
+  const res = await sendSelfMessageWithRetry(record, 2);
+  const statusBox = document.getElementById("msgSendStatus");
 
-    if (res.sent) {
-        if (statusBox) {
-            statusBox.style.background = "#ecfdf5";
-            statusBox.style.color = "#047857";
-            statusBox.innerHTML = "✅ LINE 打卡通知已送出";
-        }
-        setTimeout(() => { if (Swal.isVisible()) Swal.close(); }, 1500);
-    } else if (res.reason === "not_in_client" || res.reason === "no_chat_context") {
-        if (statusBox) {
-            statusBox.style.background = "#fef3c7";
-            statusBox.style.color = "#92400e";
-            statusBox.innerHTML = "ℹ️ 請從 LINE 聊天室開啟以自動回傳訊息";
-        }
-        Swal.update({ showConfirmButton: true, confirmButtonText: "確定", allowOutsideClick: true });
-    } else {
-        if (statusBox) {
-            statusBox.style.background = "#fef2f2";
-            statusBox.style.color = "#b91c1c";
-            statusBox.innerHTML = `
-                ⚠️ LINE 通知傳送失敗（打卡已寫入）<br>
-                <button id="btnRetryLineMsg" class="btn-retry-msg">重試傳送通知</button>
-            `;
-            const retryBtn = document.getElementById("btnRetryLineMsg");
-            if (retryBtn) {
-                retryBtn.onclick = async () => {
-                    retryBtn.disabled = true;
-                    retryBtn.textContent = "傳送中...";
-                    const retryRes = await sendSelfMessageWithRetry(record, 1);
-                    if (retryRes.sent) {
-                        statusBox.style.background = "#ecfdf5";
-                        statusBox.style.color = "#047857";
-                        statusBox.innerHTML = "✅ LINE 打卡通知已送出";
-                        setTimeout(() => { if (Swal.isVisible()) Swal.close(); }, 1200);
-                    } else {
-                        retryBtn.disabled = false;
-                        retryBtn.textContent = "重試傳送通知";
-                    }
-                };
-            }
-        }
-        Swal.update({ showConfirmButton: true, confirmButtonText: "關閉", allowOutsideClick: true });
+  if (res.sent) {
+    if (statusBox) {
+      statusBox.style.background = "#dcfce7";
+      statusBox.style.color = "#15803d";
+      statusBox.innerHTML = "✅ LINE 打卡通知已送出";
     }
+    setTimeout(() => { if (Swal.isVisible()) Swal.close(); }, 1500);
+  } else if (res.reason === "not_in_client" || res.reason === "no_chat_context") {
+    if (statusBox) {
+      statusBox.style.background = "#fef3c7";
+      statusBox.style.color = "#92400e";
+      statusBox.innerHTML = "ℹ️ 請從 LINE 聊天室開啟以自動回傳訊息";
+    }
+    Swal.update({ showConfirmButton: true, confirmButtonText: "確定", allowOutsideClick: true });
+  } else {
+    if (statusBox) {
+      statusBox.style.background = "#fee2e2";
+      statusBox.style.color = "#b91c1c";
+      statusBox.innerHTML = `
+        ⚠️ LINE 通知傳送失敗（打卡已寫入）<br>
+        <button id="btnRetryLineMsg" class="btn-retry-msg">重試傳送通知</button>
+      `;
+      const retryBtn = document.getElementById("btnRetryLineMsg");
+      if (retryBtn) {
+        retryBtn.onclick = async () => {
+          retryBtn.disabled = true;
+          retryBtn.textContent = "傳送中...";
+          const retryRes = await sendSelfMessageWithRetry(record, 1);
+          if (retryRes.sent) {
+            statusBox.style.background = "#dcfce7";
+            statusBox.style.color = "#15803d";
+            statusBox.innerHTML = "✅ LINE 打卡通知已送出";
+            setTimeout(() => { if (Swal.isVisible()) Swal.close(); }, 1200);
+          } else {
+            retryBtn.disabled = false;
+            retryBtn.textContent = "重試傳送通知";
+          }
+        };
+      }
+    }
+    Swal.update({ showConfirmButton: true, confirmButtonText: "關閉", allowOutsideClick: true });
+  }
 }
 
 function showClockLoading() {
-    let countdown = 5;
-
-    Swal.fire({
-        html: `
-            <div style="padding: 20px 10px 10px 10px; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
-                <div style="position: relative; width: 90px; height: 90px; margin: 0 auto 20px auto;">
-                    <div style="position: absolute; top: 0; left: 0; width: 90px; height: 90px; border: 3px solid #f1f5f9; border-radius: 50%; box-sizing: border-box;"></div>
-                    <div style="position: absolute; top: 0; left: 0; width: 90px; height: 90px; border: 3px solid transparent; border-top-color: #2563eb; border-right-color: #3b82f6; border-radius: 50%; animation: proSpin 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite; box-sizing: border-box;"></div>
-                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; color: #1e293b; font-family: 'Courier New', Courier, monospace; letter-spacing: -1px; animation: proPulse 1.2s ease-in-out infinite alternate;">
-                        <span id="swalCountdown">${countdown}</span>
-                    </div>
-                </div>
-                <h3 style="margin: 0 0 6px 0; color: #0f172a; font-size: 18px; font-weight: 600; letter-spacing: 0.3px;">系統打卡處理中</h3>
-                <p style="margin: 0 0 16px 0; color: #64748b; font-size: 13px;">請稍後片刻勿關閉視窗</p>
-                <div style="width: 100%; max-width: 180px; height: 4px; background: #e2e8f0; border-radius: 2px; margin: 0 auto; overflow: hidden;">
-                    <div style="width: 40%; height: 100%; background: #2563eb; border-radius: 2px; animation: proBarMove 1.5s ease-in-out infinite;"></div>
-                </div>
-                <style>
-                    @keyframes proSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-                    @keyframes proPulse { 0% { opacity: 0.85; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1.02); } }
-                    @keyframes proBarMove { 0% { transform: translateX(-100%); } 50% { transform: translateX(150%); } 100% { transform: translateX(250%); } }
-                </style>
-            </div>
-        `,
-        showConfirmButton: false,
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        backdrop: "rgba(15, 23, 42, 0.65)",
-        customClass: { popup: "custom-swal-popup" },
-        didOpen: () => {
-            window.swalTimer = setInterval(() => {
-                countdown--;
-                const el = document.getElementById("swalCountdown");
-                if (el) el.textContent = countdown > 0 ? countdown : "0";
-                if (countdown <= 0) clearInterval(window.swalTimer);
-            }, 1000);
-        },
-        willClose: () => {
-            if (window.swalTimer) clearInterval(window.swalTimer);
-        }
-    });
+  let countdown = 5;
+  Swal.fire({
+    html: `
+      <div style="padding: 18px 8px 8px; text-align: center;">
+        <div style="position: relative; width: 96px; height: 96px; margin: 0 auto 20px;">
+          <div style="position: absolute; inset: 0; border: 4px solid #e2e8f0; border-radius: 50%;"></div>
+          <div style="position: absolute; inset: 0; border: 4px solid transparent; border-top-color: #2563eb; border-right-color: #3b82f6; border-radius: 50%; animation: proSpin 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;"></div>
+          <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; color: #0f172a; font-family: monospace;">
+            <span id="swalCountdown">${countdown}</span>
+          </div>
+        </div>
+        <h3 style="margin: 0 0 8px; color: #0f172a; font-size: 24px; font-weight: 800;">系統打卡處理中</h3>
+        <p style="margin: 0 0 16px; color: #334155; font-size: 18px; font-weight: 700;">請稍候片刻勿關閉視窗</p>
+        <div style="width: 100%; max-width: 200px; height: 6px; background: #e2e8f0; border-radius: 3px; margin: 0 auto; overflow: hidden;">
+          <div style="width: 40%; height: 100%; background: #2563eb; border-radius: 3px; animation: proBarMove 1.5s ease-in-out infinite;"></div>
+        </div>
+        <style>
+          @keyframes proSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+          @keyframes proBarMove { 0% { transform: translateX(-100%); } 50% { transform: translateX(150%); } 100% { transform: translateX(250%); } }
+        </style>
+      </div>
+    `,
+    showConfirmButton: false,
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    backdrop: "rgba(15, 23, 42, 0.65)",
+    customClass: { popup: "custom-swal-popup" },
+    didOpen: () => {
+      window.swalTimer = setInterval(() => {
+        countdown--;
+        const el = document.getElementById("swalCountdown");
+        if (el) el.textContent = countdown > 0 ? countdown : "0";
+        if (countdown <= 0) clearInterval(window.swalTimer);
+      }, 1000);
+    },
+    willClose: () => {
+      if (window.swalTimer) clearInterval(window.swalTimer);
+    }
+  });
 }
 
-// ====== 打卡動作執行 ======
 async function clockInOut(status) {
-    if (isSubmitting) return;
-    if (!userId || !statusLoaded) {
-        Swal.fire({ icon: "info", title: "資料讀取中或定位中", timer: 1000, showConfirmButton: false, customClass: { popup: 'custom-swal-popup' } });
-        return;
+  if (isSubmittingClock) return;
+  if (!userId || !statusLoaded) {
+    Swal.fire({ icon: "info", title: "資料讀取或定位中", timer: 1200, showConfirmButton: false, customClass: { popup: "custom-swal-popup" } });
+    return;
+  }
+  if (lastRangeStatus !== "有效打卡區" && !isManager) {
+    Swal.fire({ icon: "warning", title: "目前為無效打卡區", text: "請移至公司打卡範圍內再試", timer: 1600, showConfirmButton: false, customClass: { popup: "custom-swal-popup" } });
+    return;
+  }
+
+  isSubmittingClock = true;
+  btnStart.disabled = true;
+  btnEnd.disabled = true;
+  showClockLoading();
+
+  try {
+    const res = await fetchWithTimeout(CLOCK_API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ userId, userName, ip: getIP(), gps: lastGPS || { lat: "", lng: "" }, status })
+    }, 7000);
+
+    const data = await res.json();
+    const message = String(data?.message || "");
+    const code = String(data?.code || "");
+
+    const isMaxLimit = code === "MAX_LIMIT" || message.includes("上限");
+    const isExplicitFail = data.success === false || message.includes("失敗") || message.includes("錯誤") || message.includes("忙碌");
+
+    if (isMaxLimit || isExplicitFail) {
+      Swal.close();
+      Swal.fire({
+        icon: "warning",
+        title: isMaxLimit ? "已達打卡上限" : "打卡提示",
+        html: `<span style="color:#b91c1c;font-weight:700;">${escapeHtml(message || "打卡失敗，請檢查！")}</span>`,
+        confirmButtonText: "確定",
+        customClass: { popup: "custom-swal-popup" }
+      });
+      return;
     }
-    if (lastRangeStatus !== "有效打卡區" && !isManager) {
-        Swal.fire({ icon: "warning", title: "目前為無效打卡區", text: "僅主管可打卡", timer: 1000, showConfirmButton: false, customClass: { popup: 'custom-swal-popup' } });
-        return;
+
+    if (Array.isArray(data.todayRecords)) {
+      renderTodayRecords(data.todayRecords);
+    } else {
+      updateTodayRecords(true).catch(() => {});
     }
 
-    isSubmitting = true;
-    btnStart.disabled = true;
-    btnEnd.disabled = true;
-    showClockLoading();
+    const record = {
+      userName,
+      status: data.status || status,
+      date: data.date || getTodayString(),
+      time: data.time || new Date().toLocaleTimeString("zh-TW", { hour12: false }),
+      company: data.company || "未知",
+      rangeStatus: data.rangeStatus || lastRangeStatus
+    };
 
-    try {
-        const res = await fetchWithTimeout(API_ENDPOINT, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ userId, userName, ip: getIP(), gps: lastGPS || { lat: "", lng: "" }, status })
-        }, 7000);
+    const iconType = record.rangeStatus !== "有效打卡區" ? "warning" : "success";
+    const detailHtml = `<div style="font-size:20px;margin-top:8px;">時間：<strong>${escapeHtml(record.date)} ${escapeHtml(record.time)}</strong><br>位置：<strong>${escapeHtml(record.company)}</strong></div>`;
+    await showClockResultAndSendMsg(data.message || "打卡完成", iconType, detailHtml, record);
 
-        const data = await res.json();
-        const message = String(data?.message || "");
-        const code = String(data?.code || "");
+    // 順便更新補打卡分頁之今日考勤狀態
+    if (makeupLoadedOnce) loadMakeupToday();
+  } catch (err) {
+    console.warn("打卡逾時或網路中斷，啟動 Fallback 機制:", err);
+    const now = new Date();
+    const fallbackDate = getTodayString();
+    const fallbackTime = now.toLocaleTimeString("zh-TW", { hour12: false });
+    const localCheck = checkCompanyLocal(lastGPS ? lastGPS.lat : null, lastGPS ? lastGPS.lng : null, getIP());
 
-        const isMaxLimit = code === "MAX_LIMIT" || message.includes("上限");
-        const isExplicitFail = data.success === false || message.includes("失敗") || message.includes("錯誤") || message.includes("忙碌");
+    const record = {
+      userName,
+      status: status,
+      date: fallbackDate,
+      time: fallbackTime,
+      company: localCheck.nearestCompany ? localCheck.nearestCompany.name : "處理中",
+      rangeStatus: lastRangeStatus || localCheck.rangeStatus
+    };
 
-        if (isMaxLimit || isExplicitFail) {
-            Swal.close();
-            Swal.fire({
-                icon: "warning",
-                title: isMaxLimit ? "已達打卡上限" : "打卡提示",
-                html: `<span style="color:#c0392b;">${message || "打卡失敗，請檢查！"}</span>`,
-                confirmButtonText: "確定",
-                customClass: { popup: 'custom-swal-popup' }
-            });
-            return;
-        }
+    setTimeout(() => { updateTodayRecords(true).catch(() => {}); }, 1500);
 
-        // 0ms 即時渲染後端帶回的今日紀錄
-        if (Array.isArray(data.todayRecords)) {
-            renderTodayRecords(data.todayRecords);
-        } else {
-            updateTodayRecords(true).catch(() => {});
-        }
-
-        const record = {
-            userName,
-            status: data.status || status,
-            date: data.date || getTodayString(),
-            time: data.time || new Date().toLocaleTimeString("zh-TW", { hour12: false }),
-            company: data.company || "未知",
-            rangeStatus: data.rangeStatus || lastRangeStatus
-        };
-
-        const iconType = record.rangeStatus !== "有效打卡區" ? "warning" : "success";
-        const detailHtml = `<div style="font-size:15px;margin-top:6px;">時間：<strong>${record.date} ${record.time}</strong><br>位置：${record.company}</div>`;
-
-        await showClockResultAndSendMsg(data.message || "打卡完成", iconType, detailHtml, record);
-
-    } catch (err) {
-        // 💡 逾時或網路異常 Fallback 強制成功機制
-        console.warn("打卡逾時或網路中斷，啟動 Fallback 機制:", err);
-
-        const now = new Date();
-        const fallbackDate = getTodayString();
-        const fallbackTime = now.toLocaleTimeString("zh-TW", { hour12: false });
-        const localCheck = checkCompanyLocal(lastGPS ? lastGPS.lat : null, lastGPS ? lastGPS.lng : null, getIP());
-
-        const record = {
-            userName,
-            status: status,
-            date: fallbackDate,
-            time: fallbackTime,
-            company: localCheck.nearestCompany ? localCheck.nearestCompany.name : "處理中",
-            rangeStatus: lastRangeStatus || localCheck.rangeStatus
-        };
-
-        setTimeout(() => {
-            updateTodayRecords(true).catch(() => {});
-        }, 1500);
-
-        const detailHtml = `<div style="font-size:16px;margin-top:8px;"><strong>打卡時間：</strong><br><span style="color:#2980b9;font-size:18px;font-weight:bold;">${fallbackDate} ${fallbackTime}</span></div>`;
-        await showClockResultAndSendMsg("🎉 打卡成功！", "success", detailHtml, record);
-
-    } finally {
-        isSubmitting = false;
-        evaluateLocalStatus();
-    }
+    const detailHtml = `<div style="font-size:20px;margin-top:8px;"><strong>打卡時間：</strong><br><span style="color:#1d4ed8;font-size:22px;font-weight:800;">${fallbackDate} ${fallbackTime}</span></div>`;
+    await showClockResultAndSendMsg("🎉 打卡成功！", "success", detailHtml, record);
+  } finally {
+    isSubmittingClock = false;
+    evaluateLocalStatus();
+  }
 }
 
 btnStart.onclick = () => clockInOut("上班");
 btnEnd.onclick = () => clockInOut("下班");
+document.getElementById("btnApprove").onclick = () => { window.location.href = APPROVE_URL; };
 
-document.getElementById("btnApprove").onclick = () => {
-    window.location.href = "https://script.google.com/macros/s/AKfycbz1FavWzmy5sl8iFCRfp7ZHQ_3EdFhTw_M093XAtq8ISIn9jiWrujfgZjjqRZxorTdkLQ/exec";
+/* =========================================================
+   模組二：請假系統
+========================================================= */
+let remainHours = 0;
+let currentLeaveSub = "home";
+let currentStatusFilter = "ALL";
+let cachedLeaveRecords = JSON.parse(localStorage.getItem("cachedRecords") || "[]");
+let cachedEmpInfo = JSON.parse(localStorage.getItem("cachedEmpInfo") || "null");
+let cachedLeaveTypes = JSON.parse(localStorage.getItem("cachedLeaveTypes") || "[]");
+
+let currentRequestId = (window.crypto && crypto.randomUUID)
+  ? crypto.randomUUID()
+  : `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+let calcTimer = null, calcController = null;
+let isCalculating = false, isSubmittingLeave = false, calculatedHours = 0;
+const calcCache = new Map();
+
+function normalizeTime(t) {
+  if (!t) return "00:00";
+  const parts = String(t).split(":").map(p => p.padStart(2, "0"));
+  return `${parts[0]}:${(parts[1] || "00").slice(0, 2)}`;
+}
+function normalizeDateSlash(d) { return String(d || "").replace(/-/g, "/"); }
+function parseDateTime(dateStr, timeStr) {
+  const clean = normalizeDateSlash(dateStr).split("/");
+  const [hh, mm] = normalizeTime(timeStr).split(":");
+  if (clean.length !== 3) return new Date(NaN);
+  return new Date(Number(clean[0]), Number(clean[1]) - 1, Number(clean[2]), Number(hh), Number(mm));
+}
+
+function switchLeaveSub(sub) {
+  currentLeaveSub = sub;
+  document.querySelectorAll(".leave-subpage").forEach(el => el.classList.remove("active"));
+  document.getElementById(`leave-sub-${sub}`).classList.add("active");
+  document.querySelectorAll(".sub-nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.sub === sub));
+  document.getElementById("appMain").scrollTop = 0;
+  if (sub === "apply") ensureApplyDefaults();
+  if (sub === "records") renderLeaveRecordsPage();
+}
+
+async function refreshLeaveData() {
+  if (!userId) return;
+  try {
+    const res = await fetch(`${LEAVE_API}?action=initData&userId=${encodeURIComponent(userId)}`).then(r => r.json());
+    if (!res || res.success === false) return;
+    cachedEmpInfo = res.userInfo || { total: 0, remain: 0, used: 0 };
+    cachedLeaveRecords = res.leaveRecords || [];
+    cachedLeaveTypes = res.leaveTypes || [];
+
+    localStorage.setItem("cachedEmpInfo", JSON.stringify(cachedEmpInfo));
+    localStorage.setItem("cachedRecords", JSON.stringify(cachedLeaveRecords));
+    localStorage.setItem("cachedLeaveTypes", JSON.stringify(cachedLeaveTypes));
+    renderLeaveAll();
+  } catch (err) {
+    console.warn("請假資料同步失敗:", err);
+  }
+}
+
+function renderLeaveAll() {
+  renderLeaveHome();
+  populateApplyLeaveTypes();
+  renderLeaveRecordsPage();
+}
+
+function getSortedLeaveRecordsWithIndex() {
+  return cachedLeaveRecords
+    .map((rec, idx) => ({ rec, idx }))
+    .sort((a, b) => parseDateTime(b.rec.startDate, b.rec.startTime) - parseDateTime(a.rec.startDate, a.rec.startTime));
+}
+
+function buildLeaveRecordCardHTML(r, origIndex) {
+  const sameDay = normalizeDateSlash(r.startDate) === normalizeDateSlash(r.endDate);
+  const dateDisplay = sameDay
+    ? `${normalizeDateSlash(r.startDate)} · ${normalizeTime(r.startTime)} ~ ${normalizeTime(r.endTime)}`
+    : `${normalizeDateSlash(r.startDate)} ${normalizeTime(r.startTime)} → ${normalizeDateSlash(r.endDate)} ${normalizeTime(r.endTime)}`;
+
+  return `
+    <div class="rec-card st-${escapeHtml(r.signStatus)}" onclick="openDetail(${origIndex})">
+      <div class="rec-body">
+        <div class="rec-head">
+          <span class="rec-type">${escapeHtml(r.leaveType)}</span>
+          <span class="rec-hrs">${r.leaveHours} 小時</span>
+        </div>
+        <div class="rec-date">${dateDisplay}</div>
+        <div class="rec-reason">${r.leaveReason ? escapeHtml(r.leaveReason) : "無填寫事由"}</div>
+      </div>
+      <span class="badge badge-${escapeHtml(r.signStatus)}">${escapeHtml(r.signStatus)}</span>
+    </div>
+  `;
+}
+
+function renderLeaveHome() {
+  const total = Number(cachedEmpInfo?.total || 0);
+  const usedAnnual = cachedLeaveRecords.filter(r => r.leaveType === "特休").reduce((s, r) => s + (parseFloat(r.leaveHours) || 0), 0);
+  remainHours = Math.max(0, Number((total - usedAnnual).toFixed(2)));
+
+  document.getElementById("heroRemain").innerHTML = `${remainHours}<span>小時</span>`;
+  document.getElementById("heroTotal").textContent = `年度總額：${total} h`;
+  document.getElementById("heroUsed").textContent = `已申請：${Number(usedAnnual.toFixed(2))} h`;
+  document.getElementById("heroProgress").style.width = `${total > 0 ? Math.min(100, Math.round((remainHours / total) * 100)) : 0}%`;
+
+  const pendingCount = cachedLeaveRecords.filter(r => r.signStatus !== "已簽核").length;
+  const navBadge = document.getElementById("navPendingBadge");
+  navBadge.textContent = pendingCount;
+  navBadge.style.display = pendingCount > 0 ? "inline-block" : "none";
+
+  const sorted = getSortedLeaveRecordsWithIndex().slice(0, 3);
+  document.getElementById("homeRecentList").innerHTML = sorted.length
+    ? sorted.map(item => buildLeaveRecordCardHTML(item.rec, item.idx)).join("")
+    : `<div class="empty-box">目前尚無請假紀錄</div>`;
+}
+
+function renderLeaveRecordsPage() {
+  const sortedAll = getSortedLeaveRecordsWithIndex();
+  const monthSel = document.getElementById("recMonthFilter");
+  const typeSel = document.getElementById("recTypeFilter");
+  const prevMonth = monthSel.value || "ALL", prevType = typeSel.value || "ALL";
+
+  const monthsSet = new Set(), typesSet = new Set();
+  sortedAll.forEach(({ rec }) => {
+    const ym = normalizeDateSlash(rec.startDate).slice(0, 7);
+    if (ym) monthsSet.add(ym);
+    if (rec.leaveType) typesSet.add(rec.leaveType);
+  });
+
+  monthSel.innerHTML = `<option value="ALL">全部月份</option>` +
+    Array.from(monthsSet).sort().reverse().map(m => `<option value="${m}">${m.replace("/", "年 ")}月</option>`).join("");
+  monthSel.value = monthsSet.has(prevMonth) ? prevMonth : "ALL";
+
+  typeSel.innerHTML = `<option value="ALL">全部假別</option>` +
+    Array.from(typesSet).map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+  typeSel.value = typesSet.has(prevType) ? prevType : "ALL";
+
+  const keyword = (document.getElementById("recSearch").value || "").trim().toLowerCase();
+  const selMonth = monthSel.value, selType = typeSel.value;
+
+  const filtered = sortedAll.filter(({ rec }) => {
+    if (currentStatusFilter !== "ALL" && rec.signStatus !== currentStatusFilter) return false;
+    if (selMonth !== "ALL" && !normalizeDateSlash(rec.startDate).startsWith(selMonth)) return false;
+    if (selType !== "ALL" && rec.leaveType !== selType) return false;
+    if (keyword) {
+      const hay = `${rec.leaveType} ${rec.leaveReason} ${rec.startDate} ${rec.endDate} ${rec.signStatus}`.toLowerCase();
+      if (!hay.includes(keyword)) return false;
+    }
+    return true;
+  });
+
+  const totalHrs = filtered.reduce((s, x) => s + (parseFloat(x.rec.leaveHours) || 0), 0);
+  const pendingCnt = filtered.filter(x => x.rec.signStatus !== "已簽核").length;
+  document.getElementById("kpiCount").textContent = filtered.length;
+  document.getElementById("kpiHours").textContent = `${Number(totalHrs.toFixed(2))}h`;
+  document.getElementById("kpiPending").textContent = pendingCnt;
+
+  const byType = {};
+  filtered.forEach(({ rec }) => { byType[rec.leaveType] = (byType[rec.leaveType] || 0) + (parseFloat(rec.leaveHours) || 0); });
+  document.getElementById("typeStatsBar").innerHTML = Object.entries(byType)
+    .map(([k, v]) => `<div class="type-stat-pill"><span>${escapeHtml(k)}</span><b>${Number(v.toFixed(2))}h</b></div>`).join("");
+
+  const listEl = document.getElementById("recordsGroupedList");
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty-box">找不到符合條件的請假紀錄</div>`;
+    return;
+  }
+
+  const groups = {};
+  filtered.forEach(item => {
+    const ym = normalizeDateSlash(item.rec.startDate).slice(0, 7) || "未分類";
+    if (!groups[ym]) groups[ym] = { items: [], hours: 0 };
+    groups[ym].items.push(item);
+    groups[ym].hours += (parseFloat(item.rec.leaveHours) || 0);
+  });
+
+  listEl.innerHTML = Object.entries(groups).map(([ym, group]) => `
+    <div class="month-group-title">
+      <span>${ym.includes("/") ? ym.replace("/", "年 ") + "月" : ym}</span>
+      <span>${group.items.length} 筆 · ${Number(group.hours.toFixed(2))} 小時</span>
+    </div>
+    ${group.items.map(x => buildLeaveRecordCardHTML(x.rec, x.idx)).join("")}
+  `).join("");
+}
+
+function openDetail(index) {
+  const r = cachedLeaveRecords[index];
+  if (!r) return;
+
+  document.getElementById("detailTitle").textContent = `${r.leaveType}明細`;
+  const badgeEl = document.getElementById("detailBadge");
+  badgeEl.textContent = r.signStatus;
+  badgeEl.className = `badge badge-${r.signStatus}`;
+
+  const step2Class = r.signStatus === "未簽核" ? "current" : "done";
+  const step3Class = r.signStatus === "已簽核" ? "done" : (r.signStatus === "簽核中" ? "current" : "");
+  document.getElementById("detailStepper").innerHTML = `
+    <div class="step-item done"><div class="step-dot">✓</div><div class="step-text">已送出</div></div>
+    <div class="step-item ${step2Class}"><div class="step-dot">${step2Class === "done" ? "✓" : "2"}</div><div class="step-text">主管簽核</div></div>
+    <div class="step-item ${step3Class}"><div class="step-dot">${step3Class === "done" ? "✓" : "3"}</div><div class="step-text">核准完成</div></div>
+  `;
+
+  document.getElementById("dName").textContent = r.userName || userName || "--";
+  document.getElementById("dType").textContent = r.leaveType || "--";
+  document.getElementById("dStart").textContent = `${normalizeDateSlash(r.startDate)} ${normalizeTime(r.startTime)}`;
+  document.getElementById("dEnd").textContent = `${normalizeDateSlash(r.endDate)} ${normalizeTime(r.endTime)}`;
+  document.getElementById("dHours").textContent = `${r.leaveHours} 小時`;
+  document.getElementById("dReason").textContent = r.leaveReason || "無填寫事由";
+  document.getElementById("detailModal").classList.add("open");
+}
+function closeDetail() { document.getElementById("detailModal").classList.remove("open"); }
+
+function populateApplyLeaveTypes() {
+  const sel = document.getElementById("leaveType");
+  const prevVal = sel.value;
+  if (!cachedLeaveTypes || !cachedLeaveTypes.length) return;
+  sel.innerHTML = cachedLeaveTypes.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+  if (prevVal && cachedLeaveTypes.includes(prevVal)) sel.value = prevVal;
+}
+
+function ensureApplyDefaults() {
+  const sD = document.getElementById("leaveStartDate"), eD = document.getElementById("leaveEndDate");
+  const today = toLocalDateInput();
+  if (!sD.value) sD.value = today;
+  if (!eD.value || eD.value < sD.value) eD.value = sD.value;
+  scheduleCalc();
+}
+
+function fillReason(text) { document.getElementById("leaveReason").value = text; }
+
+function setApplyAlert(type, message) {
+  const el = document.getElementById("applyAlert");
+  el.className = message ? `alert-inline ${type}` : "alert-inline";
+  el.textContent = message || "";
+}
+
+function updateApplyRemainUI(hours) {
+  const lType = document.getElementById("leaveType").value;
+  const row = document.getElementById("applyRemainRow"), afterEl = document.getElementById("applyRemainAfter");
+  if (lType === "特休") {
+    row.style.display = "flex";
+    const after = remainHours - hours;
+    afterEl.textContent = `${Math.max(0, after).toFixed(2)} 小時`;
+    afterEl.style.color = after < 0 ? "#b91c1c" : "#15803d";
+  } else {
+    row.style.display = "none";
+  }
+}
+
+function checkOverlapLocal(sD, sT, eD, eT) {
+  const nS = parseDateTime(sD, sT), nE = parseDateTime(eD, eT);
+  if (isNaN(nS.getTime()) || isNaN(nE.getTime())) return false;
+  return cachedLeaveRecords.some(r => {
+    const exS = parseDateTime(r.startDate, r.startTime), exE = parseDateTime(r.endDate, r.endTime);
+    return nS < exE && nE > exS;
+  });
+}
+
+function validateApplyPreview(lType, hours, sD, sT, eD, eT) {
+  if (checkOverlapLocal(sD, sT, eD, eT)) return setApplyAlert("error", "⚠️ 此時段與您既有的請假紀錄重疊");
+  if (hours <= 0) return setApplyAlert("error", "此時段查無符合排班時間，無法送出");
+  if (lType === "特休" && hours > remainHours) return setApplyAlert("error", `特休時數不足（目前剩餘 ${remainHours} 小時）`);
+  setApplyAlert("", "");
+}
+
+async function doCalc() {
+  const sD = document.getElementById("leaveStartDate").value, sT = document.getElementById("leaveStartTime").value;
+  const eD = document.getElementById("leaveEndDate").value, eT = document.getElementById("leaveEndTime").value;
+  const lType = document.getElementById("leaveType").value, hoursEl = document.getElementById("calcHoursText");
+
+  if (!sD || !sT || !eD || !eT || !lType) {
+    calculatedHours = 0; hoursEl.textContent = "0.00 小時"; updateApplyRemainUI(0); setApplyAlert("", ""); return;
+  }
+
+  const startDt = parseDateTime(sD, sT), endDt = parseDateTime(eD, eT);
+  if (isNaN(startDt.getTime()) || isNaN(endDt.getTime()) || endDt <= startDt) {
+    calculatedHours = 0; hoursEl.textContent = "0.00 小時"; updateApplyRemainUI(0);
+    setApplyAlert("error", "終止時間必須晚於開始時間"); return;
+  }
+
+  if (lType === "加班" || lType === "補休") {
+    calculatedHours = Number(((endDt - startDt) / 3600000).toFixed(2));
+    hoursEl.textContent = `${calculatedHours.toFixed(2)} 小時`;
+    updateApplyRemainUI(calculatedHours);
+    if (checkOverlapLocal(sD, sT, eD, eT)) setApplyAlert("error", "⚠️ 此時段與您既有的請假紀錄重疊");
+    else setApplyAlert("info", `已依「${lType}」實際起迄時間計算`);
+    return;
+  }
+
+  const cacheKey = `${sD}_${sT}_${eD}_${eT}_${lType}`;
+  if (calcCache.has(cacheKey)) {
+    calculatedHours = calcCache.get(cacheKey);
+    hoursEl.textContent = `${calculatedHours.toFixed(2)} 小時`;
+    updateApplyRemainUI(calculatedHours);
+    validateApplyPreview(lType, calculatedHours, sD, sT, eD, eT);
+    return;
+  }
+
+  if (calcController) calcController.abort();
+  calcController = new AbortController();
+  isCalculating = true;
+  hoursEl.textContent = "計算中...";
+
+  try {
+    const url = `${LEAVE_API}?action=calculateLeaveHours&userId=${encodeURIComponent(userId)}&startDate=${sD}&startTime=${sT}&endDate=${eD}&endTime=${eT}&leaveType=${encodeURIComponent(lType)}`;
+    const result = await fetch(url, { signal: calcController.signal }).then(r => r.json());
+    calculatedHours = Number(result.leaveHours || 0);
+    calcCache.set(cacheKey, calculatedHours);
+    hoursEl.textContent = `${calculatedHours.toFixed(2)} 小時`;
+    updateApplyRemainUI(calculatedHours);
+    validateApplyPreview(lType, calculatedHours, sD, sT, eD, eT);
+  } catch (err) {
+    if (err.name !== "AbortError") { calculatedHours = 0; hoursEl.textContent = "試算失敗"; }
+  } finally {
+    isCalculating = false;
+  }
+}
+
+function scheduleCalc() {
+  clearTimeout(calcTimer);
+  calcTimer = setTimeout(doCalc, 250);
+}
+
+document.getElementById("leaveStartDate").addEventListener("change", (e) => {
+  const eD = document.getElementById("leaveEndDate");
+  if (!eD.value || eD.value < e.target.value) eD.value = e.target.value;
+  scheduleCalc();
+});
+["leaveStartTime", "leaveEndDate", "leaveEndTime", "leaveType"].forEach(id => {
+  document.getElementById(id).addEventListener("change", scheduleCalc);
+});
+document.getElementById("recSearch").addEventListener("input", renderLeaveRecordsPage);
+document.getElementById("recMonthFilter").addEventListener("change", renderLeaveRecordsPage);
+document.getElementById("recTypeFilter").addEventListener("change", renderLeaveRecordsPage);
+document.getElementById("statusPills").addEventListener("click", (e) => {
+  const btn = e.target.closest(".status-pill");
+  if (!btn) return;
+  currentStatusFilter = btn.dataset.status;
+  document.querySelectorAll(".status-pill").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  renderLeaveRecordsPage();
+});
+
+document.getElementById("btnSubmitLeave").addEventListener("click", async () => {
+  if (isSubmittingLeave) return;
+
+  const sD = document.getElementById("leaveStartDate").value, sT = document.getElementById("leaveStartTime").value;
+  const eD = document.getElementById("leaveEndDate").value, eT = document.getElementById("leaveEndTime").value;
+  const lType = document.getElementById("leaveType").value, lReason = document.getElementById("leaveReason").value.trim();
+
+  if (!userId) return Swal.fire({ icon: "warning", title: "尚未取得使用者身分", text: "請重新整理或於 LINE 中開啟", customClass: { popup: "custom-swal-popup" } });
+  if (!sD || !eD || !sT || !eT || !lType) return Swal.fire({ icon: "warning", title: "資料不完整", text: "請完整選擇假別與起迄日期時間", customClass: { popup: "custom-swal-popup" } });
+  if (parseDateTime(eD, eT) <= parseDateTime(sD, sT)) return Swal.fire({ icon: "warning", title: "時間設定有誤", text: "終止時間必須晚於開始時間", customClass: { popup: "custom-swal-popup" } });
+  if (isCalculating) return Swal.fire({ icon: "info", title: "時數計算中", text: "請稍候 1 秒再按送出", customClass: { popup: "custom-swal-popup" } });
+  if (calculatedHours <= 0) return Swal.fire({ icon: "warning", title: "無法申請", text: (lType === "加班" || lType === "補休") ? "請假時數必須大於 0" : "查無符合排班時間", customClass: { popup: "custom-swal-popup" } });
+  if (checkOverlapLocal(sD, sT, eD, eT)) return Swal.fire({ icon: "error", title: "時間重疊", text: "該時段與您既有的請假紀錄重疊", customClass: { popup: "custom-swal-popup" } });
+  if (lType === "特休" && calculatedHours > remainHours) return Swal.fire({ icon: "error", title: "特休時數不足", text: `目前剩餘特休為 ${remainHours} 小時`, customClass: { popup: "custom-swal-popup" } });
+
+  const confirmRes = await Swal.fire({
+    title: "確認送出申請？",
+    html: `<div style="text-align:left;font-size:19px;">
+      <div><b>假別：</b>${escapeHtml(lType)}</div>
+      <div><b>時間：</b>${normalizeDateSlash(sD)} ${sT} ～ ${normalizeDateSlash(eD)} ${eT}</div>
+      <div><b>總計時數：</b><span style="color:#1d4ed8;font-weight:800;">${calculatedHours} 小時</span></div>
+      <div><b>事由：</b>${lReason ? escapeHtml(lReason) : "無"}</div>
+    </div>`,
+    icon: "question", showCancelButton: true,
+    confirmButtonText: "確認送出", cancelButtonText: "返回修改", confirmButtonColor: "#16a34a",
+    customClass: { popup: "custom-swal-popup" }
+  });
+  if (!confirmRes.isConfirmed) return;
+
+  isSubmittingLeave = true;
+  const submitBtn = document.getElementById("btnSubmitLeave");
+  submitBtn.disabled = true; submitBtn.textContent = "送出處理中...";
+  Swal.fire({ title: "正在儲存申請...", allowOutsideClick: false, customClass: { popup: "custom-swal-popup" }, didOpen: () => Swal.showLoading() });
+
+  try {
+    const result = await fetch(LEAVE_API, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "leave", requestId: currentRequestId, userId, userName,
+        leaveType: lType, leaveReason: lReason,
+        startDate: sD, startTime: sT, endDate: eD, endTime: eT, leaveHours: calculatedHours
+      })
+    }).then(r => r.json());
+
+    if (!result.success) return Swal.fire({ icon: "error", title: "申請失敗", text: result.message || "請稍後再試", customClass: { popup: "custom-swal-popup" } });
+
+    currentRequestId = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    document.getElementById("leaveReason").value = "";
+    calcCache.clear();
+
+    await Swal.fire({ icon: "success", title: "申請成功", text: `已登記 ${result.leaveHours || calculatedHours} 小時`, timer: 1400, showConfirmButton: false, customClass: { popup: "custom-swal-popup" } });
+    await refreshLeaveData();
+    switchLeaveSub("records");
+  } catch (err) {
+    Swal.fire({ icon: "error", title: "網路連線異常", text: "請檢查網路狀態後再試", customClass: { popup: "custom-swal-popup" } });
+  } finally {
+    isSubmittingLeave = false;
+    submitBtn.disabled = false;
+    submitBtn.textContent = "確認送出請假申請";
+  }
+});
+
+/* =========================================================
+   模組三：補打卡 / 考勤紀錄
+========================================================= */
+let makeupLoadedOnce = false;
+
+function initMakeupDateRange() {
+  const now = new Date();
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  document.getElementById("makeupStartDate").value = toLocalDateInput(yesterday);
+  document.getElementById("makeupEndDate").value = toLocalDateInput(now);
+}
+initMakeupDateRange();
+
+async function loadMakeupAll() {
+  makeupLoadedOnce = true;
+  await Promise.all([loadMakeupToday(), loadMakeupRecords()]);
+}
+
+async function loadMakeupToday() {
+  if (!userId) return;
+  try {
+    const res = await fetch(`${MAKEUP_API}?action=getToday&userId=${encodeURIComponent(userId)}`);
+    const data = await res.json();
+
+    let start = "", end = "";
+    data.forEach(d => {
+      if (d.status === "上班") start = String(d.time || "").substring(0, 5);
+      if (d.status === "下班") end = String(d.time || "").substring(0, 5);
+    });
+
+    document.getElementById("todayStart").innerText = start || "--";
+    document.getElementById("todayEnd").innerText = end || "--";
+
+    const msgEl = document.getElementById("todayMsg");
+    if (!start && !end) {
+      msgEl.innerText = "您今日還沒打卡喔";
+      msgEl.className = "todayMsg red";
+    } else if (start && !end) {
+      msgEl.innerText = "已上班！下班記得打卡";
+      msgEl.className = "todayMsg blue";
+    } else if (!start && end) {
+      msgEl.innerText = "已下班！上班未打卡請補刷";
+      msgEl.className = "todayMsg red";
+    } else {
+      msgEl.innerText = "感謝您！今日打卡已完成";
+      msgEl.className = "todayMsg green";
+    }
+  } catch (e) {
+    console.error("載入今日考勤失敗", e);
+  }
+}
+
+async function loadMakeupRecords() {
+  if (!userId) return;
+  const container = document.getElementById("makeupRecordList");
+  container.innerHTML = `<div class="records-empty">載入紀錄中...</div>`;
+  const s = document.getElementById("makeupStartDate").value;
+  const e = document.getElementById("makeupEndDate").value;
+
+  try {
+    const res = await fetch(`${MAKEUP_API}?action=getRecords&userId=${encodeURIComponent(userId)}&start=${encodeURIComponent(s)}&end=${encodeURIComponent(e)}`);
+    const data = await res.json();
+
+    if (!data || !data.length) {
+      container.innerHTML = `<div class="empty-box">此區間無打卡紀錄</div>`;
+      return;
+    }
+
+    data.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+    container.innerHTML = data.map(r => `
+      <div class="att-record-item">
+        <div class="att-info">
+          <div class="att-datetime">${escapeHtml(r.date)} ${escapeHtml(r.time)}</div>
+          <div class="att-loc">地點：${escapeHtml(r.nearestCompany || "無")}</div>
+          ${r.補打卡 ? `<div class="att-makeup-note">補打卡：${escapeHtml(r.補打卡)} ${r.補打卡原因 ? "- " + escapeHtml(r.補打卡原因) : ""}</div>` : ""}
+        </div>
+        <div class="att-status">${escapeHtml(r.status || "")}</div>
+      </div>
+    `).join("");
+  } catch (err) {
+    container.innerHTML = `<div class="empty-box" style="color:#b91c1c;">載入紀錄失敗</div>`;
+  }
+}
+
+document.getElementById("btnMakeupSearch").onclick = loadMakeupRecords;
+document.getElementById("btnMakeupClear").onclick = () => {
+  document.getElementById("makeupStartDate").value = "";
+  document.getElementById("makeupEndDate").value = "";
+  loadMakeupRecords();
 };
 
-// ====== 頁面初始化（平行啟動 GPS + IP + LIFF + initApp） ======
-async function bootstrap() {
-    initGPSWatcher();
-    preloadIP();
-    evaluateLocalStatus(); // 若 localStorage 已有據點且位置已就緒可即刻驗證
+document.getElementById("btnMakeupModal").onclick = () => {
+  Swal.fire({
+    title: "📝 忘刷補打卡",
+    customClass: { popup: "custom-swal-popup" },
+    showCancelButton: true,
+    confirmButtonText: "確認送出",
+    cancelButtonText: "取消",
+    confirmButtonColor: "#16a34a",
+    showLoaderOnConfirm: true,
+    allowOutsideClick: () => !Swal.isLoading(),
+    allowEnterKey: false,
+    focusConfirm: false,
+    html: `
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:19px;text-align:left;font-weight:700;">
+        <label for="mDate">補打卡日期</label>
+        <input type="date" id="mDate" style="width:100%;min-height:52px;padding:10px 12px;font-size:20px;border:2px solid #94a3b8;border-radius:12px;box-sizing:border-box;">
+        <label for="mTime">補打卡時間</label>
+        <input type="time" id="mTime" style="width:100%;min-height:52px;padding:10px 12px;font-size:20px;border:2px solid #94a3b8;border-radius:12px;box-sizing:border-box;">
+        <label for="mStatus">打卡類別</label>
+        <select id="mStatus" style="width:100%;min-height:52px;padding:10px 12px;font-size:20px;border:2px solid #94a3b8;border-radius:12px;box-sizing:border-box;background:#fff;">
+          <option value="上班">上班</option>
+          <option value="下班">下班</option>
+        </select>
+        <label for="mReason">補打卡原因</label>
+        <input id="mReason" placeholder="例如：忘記帶手機、忘記打卡" style="width:100%;min-height:52px;padding:10px 12px;font-size:20px;border:2px solid #94a3b8;border-radius:12px;box-sizing:border-box;">
+      </div>
+    `,
+    didOpen: () => {
+      const today = toLocalDateInput();
+      const dInput = document.getElementById("mDate");
+      dInput.value = today;
+      dInput.max = today;
+    },
+    preConfirm: async () => {
+      const mDate = document.getElementById("mDate").value;
+      const mTime = document.getElementById("mTime").value;
+      const mStatus = document.getElementById("mStatus").value;
+      const mReason = document.getElementById("mReason").value;
 
-    try {
-        await liff.init({ liffId: LIFF_ID });
-        if (!liff.isLoggedIn()) {
-            await liff.login();
-            return;
-        }
+      if (!mDate || !mTime) {
+        Swal.showValidationMessage("請填寫完整日期與時間");
+        return false;
+      }
 
-        // 優先用 ID Token 同步取得 userId，讓 initApp 與 getProfile 同時執行
-        let decoded = null;
-        try { decoded = liff.getDecodedIDToken(); } catch (_) {}
-
-        let initPromise = null;
-        if (decoded && decoded.sub) {
-            applyProfileUI(decoded.name, decoded.picture, decoded.sub);
-            initPromise = loadInitAppData(decoded.sub);
-        }
-
-        const profile = await liff.getProfile();
-        applyProfileUI(profile.displayName, profile.pictureUrl, profile.userId);
-
-        if (!initPromise) {
-            await loadInitAppData(profile.userId);
-        } else {
-            await initPromise;
-        }
-    } catch (error) {
-        console.error("初始化失敗", error);
-        userInfo.textContent = "初始化失敗";
+      try {
+        const res = await fetch(MAKEUP_API, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "makeup",
+            userId,
+            userName,
+            date: mDate.replace(/-/g, "/"),
+            time: mTime + ":00",
+            status: mStatus,
+            reason: mReason
+          })
+        });
+        const result = await res.json();
+        if (!result.success) throw new Error(result.message || "送出失敗");
+        return result;
+      } catch (err) {
+        Swal.showValidationMessage(err.message || "網路錯誤，請稍後再試");
+        return false;
+      }
     }
+  }).then((res) => {
+    if (!res.isConfirmed) return;
+    Swal.fire({
+      icon: "success",
+      title: "補打卡送出成功",
+      timer: 1300,
+      showConfirmButton: false,
+      customClass: { popup: "custom-swal-popup" }
+    });
+    loadMakeupToday();
+    loadMakeupRecords();
+    updateTodayRecords(true);
+  });
+};
+
+/* =========================================================
+   模組四：薪資查詢
+========================================================= */
+let salaryCheckedOnce = false;
+
+function formatSalaryDate(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+async function checkSalaryAccess() {
+  if (!userId) return;
+  salaryCheckedOnce = true;
+  document.getElementById("salaryGreeting").innerText = `${userName} 您好：`;
+  document.getElementById("salaryDateDisplay").innerText = `查詢日期：${formatSalaryDate(new Date())}`;
+
+  const preMsg = document.getElementById("salaryPrecheckMsg");
+  const codeBox = document.getElementById("salaryCodeBox");
+  preMsg.style.color = "var(--text-sub)";
+  preMsg.innerText = "檢查薪資資料中...";
+
+  try {
+    const res = await fetch(`${SALARY_API}?uid=&lineid=${encodeURIComponent(userId)}`);
+    const data = await res.json();
+    if (data && data.length > 1) {
+      preMsg.innerText = "";
+      codeBox.style.display = "flex";
+    } else {
+      codeBox.style.display = "none";
+      preMsg.style.color = "#b91c1c";
+      preMsg.innerText = "尚未建立薪資資料，請聯繫人資";
+    }
+  } catch (err) {
+    console.error("薪資預檢失敗:", err);
+    preMsg.style.color = "#b91c1c";
+    preMsg.innerText = "連線失敗，請點擊右上角重整";
+  }
+}
+
+document.getElementById("salaryUid").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") querySalary();
+});
+
+function resetSalaryView() {
+  document.getElementById("salaryUid").value = "";
+  document.getElementById("salaryResult").innerHTML = "";
+  document.getElementById("salaryLoginCard").style.display = "block";
+  document.getElementById("appMain").scrollTop = 0;
+}
+
+function querySalary() {
+  const uid = document.getElementById("salaryUid").value.trim();
+  if (!uid) {
+    Swal.fire({ icon: "warning", title: "請輸入代碼", customClass: { popup: "custom-swal-popup" } });
+    return;
+  }
+
+  const btn = document.getElementById("salaryQueryBtn");
+  const container = document.getElementById("salaryResult");
+  btn.disabled = true;
+  btn.innerText = "查詢中...";
+
+  fetch(`${SALARY_API}?uid=${encodeURIComponent(uid)}&lineid=${encodeURIComponent(userId)}`)
+    .then(res => res.json())
+    .then(data => {
+      btn.disabled = false;
+      btn.innerText = "查詢薪資明細";
+      container.innerHTML = "";
+
+      if (!data || data.length <= 1) {
+        container.innerHTML = `<div class="empty-box" style="color:#b91c1c;">查無資料，請確認代碼是否正確</div>`;
+        return;
+      }
+
+      document.getElementById("salaryLoginCard").style.display = "none";
+
+      const header = data[0].data;
+      const row = data[1].data;
+
+      function get(nameList) {
+        for (const name of nameList) {
+          const idx = header.indexOf(name);
+          if (idx > -1) return row[idx];
+        }
+        return "";
+      }
+
+      function show(value) {
+        return !(value === "" || value === "0" || value === "0.00" || value === 0);
+      }
+
+      function formatMoney(value) {
+        if (value === "" || value === null || value === undefined) return "";
+        const num = Number(String(value).replace(/,/g, ""));
+        if (isNaN(num)) return escapeHtml(value);
+        return "$" + num.toLocaleString("zh-TW");
+      }
+
+      function moneyRow(name, value) {
+        if (!show(value)) return "";
+        return `<tr><td>${escapeHtml(name)}</td><td style="text-align:right;font-weight:800;">${formatMoney(value)}</td></tr>`;
+      }
+
+      function textRow(name, value) {
+        if (!value || String(value).trim() === "") return "";
+        const html = String(value)
+          .split(/\r?\n/)
+          .filter(x => x.trim() !== "")
+          .map(x => `• ${escapeHtml(x)}`)
+          .join("<br>");
+        return `
+          <tr>
+            <td>${escapeHtml(name)}</td>
+            <td style="text-align:left;line-height:1.75;">${html}</td>
+          </tr>`;
+      }
+
+      let addHTML = "";
+      addHTML += moneyRow("加項薪資", get(["加項薪資"]));
+      addHTML += textRow("加項薪資說明", get(["加項薪資說明"]));
+      addHTML += moneyRow("其他加項", get(["其他加項"]));
+      addHTML += textRow("其他加項說明", get(["其他加項說明"]));
+      addHTML += moneyRow("新增加項", get(["新增加項"]));
+      addHTML += textRow("加項說明", get(["加項說明"]));
+
+      let minusHTML = "";
+      minusHTML += moneyRow("勞保費", get(["勞保費"]));
+      minusHTML += moneyRow("健保費", get(["健保費"]));
+      minusHTML += moneyRow("事假扣款", get(["事假扣款"]));
+      minusHTML += moneyRow("病假扣款", get(["病假扣款"]));
+      minusHTML += moneyRow("其他減項", get(["其他減項"]));
+      minusHTML += textRow("其他減項說明", get(["其他減項說明"]));
+      minusHTML += moneyRow("新增減項", get(["新增減項"]));
+      minusHTML += textRow("減項說明", get(["減項說明"]));
+
+      container.innerHTML = `
+        <div id="salary-card" class="salary-card">
+          <div class="salary-card-title">薪資明細表</div>
+          <div class="salary-info">
+            姓名：${escapeHtml(get(["員工姓名"]))}<br>
+            計薪月份：${escapeHtml(get(["薪資結算月份"]))}<br>
+            應發薪資：${formatMoney(get(["應發薪資"]))}
+          </div>
+
+          <table class="salary-table">
+            <tr class="table-head"><td>項目 (+)</td><td>金額</td></tr>
+            ${addHTML}
+            <tr class="subtotal">
+              <td>加項總額</td>
+              <td style="text-align:right;">${formatMoney(get(["加項總額"]))}</td>
+            </tr>
+          </table>
+
+          <table class="salary-table">
+            <tr class="table-head"><td>項目 (-)</td><td>金額</td></tr>
+            ${minusHTML}
+            <tr class="subtotal">
+              <td>減項總額</td>
+              <td style="text-align:right;">${formatMoney(get(["減項總額"]))}</td>
+            </tr>
+          </table>
+
+          <div class="final-total">實發金額：${formatMoney(get(["實發金額"]))}</div>
+
+          <div class="salary-note">
+            <strong>備註事項</strong><br>
+            1. 每月 7 號為薪資發放日<br>
+            2. 薪資如有問題請聯繫人資
+          </div>
+
+          <button type="button" class="salary-reset-btn" onclick="resetSalaryView()">🔒 隱藏明細 / 重新查詢</button>
+        </div>
+      `;
+      document.getElementById("appMain").scrollTo({ top: 0, behavior: "smooth" });
+    })
+    .catch(err => {
+      console.error(err);
+      btn.disabled = false;
+      btn.innerText = "查詢薪資明細";
+      Swal.fire({ icon: "error", title: "系統連線失敗", text: "請稍後再試", customClass: { popup: "custom-swal-popup" } });
+    });
+}
+
+/* =========================================================
+   統一初始化（平行啟動 GPS + IP + LIFF + 四大系統預載）
+========================================================= */
+function applyProfileUI(name, pictureUrl, uid) {
+  userId = uid;
+  userName = name || "員工";
+  userInfoEl.textContent = `${userName} 您好`;
+
+  if (pictureUrl) {
+    userAvatarEl.innerHTML = `<img src="${escapeHtml(pictureUrl)}" alt="avatar">`;
+  } else if (userName) {
+    userAvatarEl.textContent = escapeHtml(userName.charAt(0));
+  }
+
+  isManager = MANAGERS.includes(userId);
+  document.getElementById("btnApprove").style.display = isManager ? "block" : "none";
+}
+
+async function bootstrap() {
+  initGPSWatcher();
+  preloadIP();
+  evaluateLocalStatus();
+  renderLeaveAll(); // 先用本地快取繪製請假頁骨架
+
+  try {
+    await liff.init({ liffId: LIFF_ID });
+    if (!liff.isLoggedIn()) {
+      await liff.login();
+      return;
+    }
+
+    let decoded = null;
+    try { decoded = liff.getDecodedIDToken(); } catch (_) {}
+
+    let initPromise = null;
+    if (decoded && decoded.sub) {
+      applyProfileUI(decoded.name, decoded.picture, decoded.sub);
+      initPromise = Promise.allSettled([
+        loadInitAppData(decoded.sub),
+        refreshLeaveData(),
+        loadMakeupAll(),
+        checkSalaryAccess()
+      ]);
+    }
+
+    const profile = await liff.getProfile();
+    applyProfileUI(profile.displayName, profile.pictureUrl, profile.userId);
+
+    if (!initPromise) {
+      await Promise.allSettled([
+        loadInitAppData(profile.userId),
+        refreshLeaveData(),
+        loadMakeupAll(),
+        checkSalaryAccess()
+      ]);
+    } else {
+      await initPromise;
+    }
+  } catch (error) {
+    console.error("初始化失敗:", error);
+    userInfoEl.textContent = "請於 LINE 開啟";
+  }
 }
 
 bootstrap();
 </script>
-
 </body>
 </html>
 
