@@ -283,7 +283,16 @@
     font-family: inherit;
     min-height: 56px;
   }
-  .field input[type="date"], .field input[type="time"] { -webkit-appearance: none; appearance: none; display: block; }
+  .field input[type="date"], .field input[type="time"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    text-align: left;
+  }
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="time"]::-webkit-date-and-time-value {
+    text-align: left;
+  }
   .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
 
   .grid-1 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -340,7 +349,7 @@
   .kpi-val.green { color: var(--success); }
   .kpi-label { font-size: 16px; font-weight: 700; color: var(--text-sub); margin-top: 4px; }
 
-  .filter-box { background: #ffffff; border: 2px solid var(--border-soft); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  .filter-box { background: #ffffff; border: 2px solid var(--border-soft); border-radius: 16px; padding: 14px; margin-bottom: 14px; overflow: hidden; }
   .search-input-wrap { position: relative; margin-bottom: 10px; }
   .search-input-wrap input {
     width: 100%;
@@ -660,24 +669,46 @@
     box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
   }
 
+  /* 修正 iOS LINE WebView 日期框不重疊、不溢出 */
   .makeup-date-pair {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
-  .makeup-date-pair input[type="date"] {
-    width: 100%;
+  .makeup-date-field {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
     min-width: 0;
-    min-height: 52px;
-    padding: 8px 10px;
+    width: 100%;
+  }
+  .makeup-date-label {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-sub);
+    white-space: nowrap;
+  }
+  .makeup-date-field input[type="date"] {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 50px;
+    padding: 8px 12px;
     border: 2px solid var(--border);
     border-radius: 12px;
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 700;
     color: var(--text);
     background: #ffffff;
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    font-family: inherit;
+    text-align: left;
   }
+
   .makeup-btn-pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1321,8 +1352,14 @@
           </div>
 
           <div class="makeup-date-pair">
-            <input type="date" id="makeupStartDate" aria-label="開始日期">
-            <input type="date" id="makeupEndDate" aria-label="結束日期">
+            <div class="makeup-date-field">
+              <span class="makeup-date-label">開始</span>
+              <input type="date" id="makeupStartDate" aria-label="開始日期">
+            </div>
+            <div class="makeup-date-field">
+              <span class="makeup-date-label">結束</span>
+              <input type="date" id="makeupEndDate" aria-label="結束日期">
+            </div>
           </div>
           <div class="makeup-btn-pair">
             <button type="button" id="btnMakeupSearch" class="btn-query">查詢區間</button>
@@ -2309,7 +2346,7 @@ function renderLeaveRecordsPage() {
   document.getElementById("kpiPending").textContent = pendingCnt;
 
   const byType = {};
-  filtered.forEach(({ rec }) => { byType[rec.leaveType] = (byType[rec.leaveType] || 0) + (parseFloat(rec.leaveHours) || 0); });
+  filtered.forEach(({ rec }) => { byType[rec.leaveType] = (byType[rec.leaveType] || 0) + (parseFloat(rec.rec?.leaveHours || rec.leaveHours) || 0); });
   document.getElementById("typeStatsBar").innerHTML = Object.entries(byType)
     .map(([k, v]) => `<div class="type-stat-pill"><span>${escapeHtml(k)}</span><b>${Number(v.toFixed(2))}h</b></div>`).join("");
 
@@ -3012,12 +3049,10 @@ function renderSalaryDashboard() {
   if (!parsedSalaryModel) return;
   const m = parsedSalaryModel;
 
-  // Mask button
   document.getElementById("btnSalaryMask").innerHTML = salaryMasked
     ? "<span>👁️ 顯示金額</span>"
     : "<span>🙈 隱藏金額</span>";
 
-  // Hero card
   document.getElementById("salaryHeroMonth").textContent = `${m.month || "當期"} · 實發金額`;
   document.getElementById("salaryHeroNet").textContent = formatMoneyDisplay(m.netPay);
   document.getElementById("salaryHeroEmp").textContent = `員工：${m.empName || userName}`;
@@ -3028,12 +3063,10 @@ function renderSalaryDashboard() {
   document.getElementById("salaryHeroRatio").textContent = salaryMasked ? "實發比例：**%" : `實發比例：${ratio}%`;
   document.getElementById("salaryHeroProgress").style.width = `${ratio}%`;
 
-  // 3 KPIs
   document.getElementById("salaryKpiBase").textContent = formatMoneyDisplay(m.basePay);
   document.getElementById("salaryKpiAdd").textContent = formatMoneyDisplay(m.addTotal);
   document.getElementById("salaryKpiMinus").textContent = formatMoneyDisplay(m.minusTotal);
 
-  // Detail Cards
   const addItemsHtml = m.addItems.length
     ? m.addItems.map(item => `
         <div class="salary-detail-row">
@@ -3095,7 +3128,6 @@ function renderSalaryDashboard() {
     </div>
   `;
 
-  // Notes Cards
   const renderNoteGroups = (notes, emptyText) => {
     if (!notes.length) {
       return `<div style="color:var(--text-sub);font-weight:700;padding:6px 0;">${emptyText}</div>`;
