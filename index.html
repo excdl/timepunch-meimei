@@ -17,7 +17,7 @@
 <link rel="dns-prefetch" href="https://script.googleusercontent.com">
 <link rel="dns-prefetch" href="https://api.ipify.org">
 
-<!-- 2. t=0ms 搶先發射 GAS 喚醒 / initApp 與 IP 偵測（不等待 DOM 與 LIFF） -->
+<!-- 2. t=0ms 搶先發射 GAS 喚醒 / initApp 與 IP 偵測（加上 _t 防止 WebView HTTP 快取） -->
 <script>
   window.CLOCK_API = "https://script.google.com/macros/s/AKfycbxpbODLgft0nYYz_7MlaHfdnBOnbspE5BZKmM6GswDJOjM9BmpF8H7CcL90sR_B25zW/exec";
   (function () {
@@ -39,15 +39,15 @@
 
     if (earlyUid) {
       window.__earlyInitPromise = fetchJsonTimeout(
-        window.CLOCK_API + "?action=initApp&userId=" + encodeURIComponent(earlyUid),
+        window.CLOCK_API + "?action=initApp&userId=" + encodeURIComponent(earlyUid) + "&_t=" + Date.now(),
         7500
       ).catch(function () { return null; });
     } else {
-      fetch(window.CLOCK_API + "?ping=1", { cache: "no-store" }).catch(function () {});
+      fetch(window.CLOCK_API + "?ping=1&_t=" + Date.now(), { cache: "no-store" }).catch(function () {});
     }
 
     window.__earlyIpPromise = fetchJsonTimeout(
-      "https://api.ipify.org?format=json",
+      "https://api.ipify.org?format=json&_t=" + Date.now(),
       1800
     ).catch(function () { return null; });
   })();
@@ -1761,6 +1761,12 @@ function switchMainTab(tab) {
   document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.main === tab));
   document.getElementById("appMain").scrollTop = 0;
 
+  if (tab === "clock") {
+    scheduleAutoClockSync();
+    if (userId && Date.now() - lastClockSyncAt > 5000) {
+      Promise.all([loadInitAppData(userId, true), preloadIP(true)]).catch(() => {});
+    }
+  }
   if (tab === "leave") {
     renderLeaveHome();
     populateApplyLeaveTypes();
@@ -1769,7 +1775,7 @@ function switchMainTab(tab) {
   }
   if (tab === "makeup") {
     if (currentMakeupSub === "records") renderMakeupRecordsPage();
-    if (!makeupLoadedOnce && userId) loadMakeupAll();
+    if (userId) loadMakeupAll(!makeupLoadedOnce);
   }
   if (tab === "salary") {
     if (!salaryCheckedOnce && userId) checkSalaryAccess();
@@ -1814,7 +1820,15 @@ let lastGPS = null;
 let gpsErrorState = false;
 let cachedIP = "";
 let ipChecked = false;
+let ipInflightPromise = null;
 let lastRangeStatus = null;
+
+// 請求序號與背景自動同步狀態
+let initAppReqSeq = 0;
+let initAppAppliedSeq = 0;
+let initialRefreshChecked = false;
+let autoClockSyncTimer = null;
+let lastVisibilitySyncAt = 0;
 
 const btnStart = document.getElementById("btnStart");
 const btnEnd = document.getElementById("btnEnd");
@@ -1845,20 +1859,33 @@ function setButtonsLock(lock, textStart = "上班", textEnd = "下班") {
 }
 
 async function preloadIP(forceFresh = false) {
-  try {
-    let data = null;
-    if (!forceFresh && window.__earlyIpPromise) {
-      data = await window.__earlyIpPromise;
-      window.__earlyIpPromise = null;
-    }
-    if (!data) {
-      const res = await fetchWithTimeout("https://api.ipify.org?format=json", { cache: "no-store" }, 1800);
-      data = await res.json();
-    }
-    if (data && data.ip) cachedIP = data.ip;
-  } catch (_) {}
-  ipChecked = true;
-  evaluateLocalStatus();
+  if (!forceFresh && ipInflightPromise) return ipInflightPromise;
+
+  ipInflightPromise = (async () => {
+    try {
+      let data = null;
+      if (!forceFresh && window.__earlyIpPromise) {
+        data = await window.__earlyIpPromise;
+        window.__earlyIpPromise = null;
+      }
+      if (!data) {
+        const res = await fetchWithTimeout(
+          `https://api.ipify.org?format=json&_t=${Date.now()}`,
+          { cache: "no-store" },
+          1800
+        );
+        data = await res.json();
+      }
+      if (data && data.ip) cachedIP = String(data.ip).trim();
+    } catch (_) {}
+    ipChecked = true;
+    evaluateLocalStatus();
+    return cachedIP;
+  })().finally(() => {
+    ipInflightPromise = null;
+  });
+
+  return ipInflightPromise;
 }
 function getIP() { return cachedIP || ""; }
 
@@ -1880,14 +1907,23 @@ function checkCompanyLocal(lat, lng, ip) {
 
   for (let i = 0; i < COMPANIES.length; i++) {
     const c = COMPANIES[i];
-    if (cleanIp && Array.isArray(c.ips) && c.ips.includes(cleanIp)) {
+    if (!c) continue;
+
+    const ips = Array.isArray(c.ips)
+      ? c.ips.map(x => String(x || "").trim()).filter(Boolean)
+      : String(c.ips || "").split(",").map(x => x.trim()).filter(Boolean);
+
+    if (cleanIp && ips.includes(cleanIp)) {
       ipMatched = true;
       nearest = c;
       distance = 0;
       break;
     }
-    if (lat !== null && lng !== null) {
-      const d = calcDistance(c.lat, c.lng, lat, lng);
+
+    const cLat = parseFloat(c.lat);
+    const cLng = parseFloat(c.lng);
+    if (lat !== null && lng !== null && Number.isFinite(cLat) && Number.isFinite(cLng)) {
+      const d = calcDistance(cLat, cLng, lat, lng);
       if (distance === null || d < distance) {
         distance = d;
         nearest = c;
@@ -1895,7 +1931,8 @@ function checkCompanyLocal(lat, lng, ip) {
     }
   }
 
-  const canClockIn = ipMatched || (nearest && distance !== null && distance <= nearest.allow);
+  const allowRadius = nearest ? parseFloat(nearest.allow) : NaN;
+  const canClockIn = ipMatched || (nearest && distance !== null && Number.isFinite(allowRadius) && distance <= allowRadius);
   return {
     nearestCompany: nearest,
     distance: distance !== null ? Math.round(distance) : null,
@@ -1914,7 +1951,14 @@ function applyStatusUI(bg, text, lock, labelStart, labelEnd) {
 }
 
 function evaluateLocalStatus() {
-  if (!COMPANIES.length) return;
+  if (!COMPANIES.length) {
+    if (!dataReady) return;
+    lastRangeStatus = "無效打卡區";
+    statusLoaded = true;
+    if (isManager) applyStatusUI("#dc2626", "無效打卡區 (無據點)", false, "上班 (主管)", "下班 (主管)");
+    else applyStatusUI("#dc2626", "無效打卡區 (無據點)", true, "無有效據點", "無有效據點");
+    return;
+  }
 
   const cleanIp = getIP();
   const hasGPS = lastGPS !== null;
@@ -2027,8 +2071,24 @@ function renderTodayRecords(data, saveCache = true) {
   }).join("");
 }
 
+// 前景自動輪詢排程：無效打卡區每 15 秒檢查一次後端是否新增據點；有效打卡區每 45 秒背景同步
+function scheduleAutoClockSync() {
+  clearTimeout(autoClockSyncTimer);
+  if (!userId || document.visibilityState !== "visible") return;
+
+  const interval = lastRangeStatus === "有效打卡區" ? 45000 : 15000;
+  autoClockSyncTimer = setTimeout(async () => {
+    if (document.visibilityState === "visible" && currentMainTab === "clock" && userId && !isSubmittingClock) {
+      await Promise.allSettled([loadInitAppData(userId, true), preloadIP(true)]);
+    }
+    scheduleAutoClockSync();
+  }, interval);
+}
+
 async function loadInitAppData(uid, forceFresh = false) {
   if (!uid) return;
+  const seq = ++initAppReqSeq;
+
   try {
     let data = null;
     if (!forceFresh && window.__earlyInitPromise && window.__earlyUid === uid) {
@@ -2036,13 +2096,16 @@ async function loadInitAppData(uid, forceFresh = false) {
       window.__earlyInitPromise = null;
     }
     if (!data) {
-      const res = await fetchWithTimeout(
-        `${CLOCK_API}?action=initApp&userId=${encodeURIComponent(uid)}`,
-        { cache: "no-store" },
-        7500
-      );
+      const url = `${CLOCK_API}?action=initApp&userId=${encodeURIComponent(uid)}` +
+                  (forceFresh ? "&refresh=1" : "") +
+                  `&_t=${Date.now()}`;
+      const res = await fetchWithTimeout(url, { cache: "no-store" }, 7500);
       data = await res.json();
     }
+
+    // 防止較慢回傳的舊請求覆蓋較新的 forceFresh 資料
+    if (seq < initAppAppliedSeq) return;
+    initAppAppliedSeq = seq;
 
     if (Array.isArray(data.managers)) MANAGERS = data.managers;
     if (Array.isArray(data.companies)) COMPANIES = data.companies;
@@ -2057,11 +2120,19 @@ async function loadInitAppData(uid, forceFresh = false) {
     lastClockSyncAt = Date.now();
     dataReady = true;
     evaluateLocalStatus();
+    scheduleAutoClockSync();
+
+    // 若開頁非強制請求判為無效打卡區，立即自動補發一次 refresh=1 確認後端無快取殘留
+    if (!forceFresh && lastRangeStatus === "無效打卡區" && !initialRefreshChecked) {
+      initialRefreshChecked = true;
+      loadInitAppData(uid, true).catch(() => {});
+    }
   } catch (err) {
     console.error("initApp 載入失敗:", err);
     if (!todayRecordsEl.children.length || todayRecordsEl.querySelector(".records-empty")) {
       todayRecordsEl.innerHTML = `<div class="records-empty" style="color:#b91c1c;">資料載入失敗，請點右上角重整</div>`;
     }
+    scheduleAutoClockSync();
   }
 }
 
@@ -2069,7 +2140,8 @@ async function updateTodayRecords(forceRefresh = false) {
   if (!userId) return;
   try {
     const url = `${CLOCK_API}?action=getToday&userId=${encodeURIComponent(userId)}&date=${getTodayString()}` +
-                (forceRefresh ? "&refresh=1" : "");
+                (forceRefresh ? "&refresh=1" : "") +
+                `&_t=${Date.now()}`;
     const res = await fetchWithTimeout(url, { cache: "no-store" }, 6000);
     const data = await res.json();
     renderTodayRecords(data, true);
@@ -2082,7 +2154,7 @@ async function updateTodayRecords(forceRefresh = false) {
 
 function refreshTodayRecords() {
   todayRecordsEl.innerHTML = `<div class="records-empty">正在更新紀錄…</div>`;
-  updateTodayRecords(true);
+  Promise.all([loadInitAppData(userId, true), preloadIP(true)]);
 }
 
 function buildFlexMessages(record) {
@@ -2312,7 +2384,7 @@ async function clockInOut(status) {
     const detailHtml = `<div style="font-size:20px;margin-top:8px;">時間：<strong>${escapeHtml(record.date)} ${escapeHtml(record.time)}</strong><br>位置：<strong>${escapeHtml(record.company)}</strong></div>`;
     showClockResultAndSendMsg(data.message || "打卡完成", iconType, detailHtml, record);
 
-    if (makeupLoadedOnce) loadMakeupRecords();
+    if (makeupLoadedOnce) loadMakeupRecords(true);
   } catch (err) {
     console.warn("打卡逾時或網路中斷，啟動 Fallback 機制:", err);
     const now = new Date();
@@ -2674,8 +2746,8 @@ async function doCalc() {
   hoursEl.textContent = "計算中...";
 
   try {
-    const url = `${LEAVE_API}?action=calculateLeaveHours&userId=${encodeURIComponent(userId)}&startDate=${sD}&startTime=${sT}&endDate=${eD}&endTime=${eT}&leaveType=${encodeURIComponent(lType)}`;
-    const result = await fetch(url, { signal: calcController.signal }).then(r => r.json());
+    const url = `${LEAVE_API}?action=calculateLeaveHours&userId=${encodeURIComponent(userId)}&startDate=${sD}&startTime=${sT}&endDate=${eD}&endTime=${eT}&leaveType=${encodeURIComponent(lType)}&_t=${Date.now()}`;
+    const result = await fetch(url, { signal: calcController.signal, cache: "no-store" }).then(r => r.json());
     calculatedHours = Number(result.leaveHours || 0);
     calcCache.set(cacheKey, calculatedHours);
     hoursEl.textContent = `${calculatedHours.toFixed(2)} 小時`;
@@ -2922,18 +2994,20 @@ function renderMakeupTodayFromData(data) {
 
 async function loadMakeupAll(forceToday = false) {
   makeupLoadedOnce = true;
-  const tasks = [loadMakeupRecords()];
-  // 若 initApp 剛同步過今日資料（15 秒內），免除重複的 getToday 網路請求
+  const tasks = [loadMakeupRecords(forceToday)];
   if (forceToday || Date.now() - lastClockSyncAt > 15000) {
-    tasks.push(loadMakeupToday());
+    tasks.push(loadMakeupToday(forceToday));
   }
   await Promise.all(tasks);
 }
 
-async function loadMakeupToday() {
+async function loadMakeupToday(forceRefresh = false) {
   if (!userId) return;
   try {
-    const res = await fetchWithTimeout(`${MAKEUP_API}?action=getToday&userId=${encodeURIComponent(userId)}`, { cache: "no-store" }, 6000);
+    const url = `${MAKEUP_API}?action=getToday&userId=${encodeURIComponent(userId)}` +
+                (forceRefresh ? "&refresh=1" : "") +
+                `&_t=${Date.now()}`;
+    const res = await fetchWithTimeout(url, { cache: "no-store" }, 6000);
     const data = await res.json();
     renderMakeupTodayFromData(data);
   } catch (e) {
@@ -2941,7 +3015,7 @@ async function loadMakeupToday() {
   }
 }
 
-async function loadMakeupRecords() {
+async function loadMakeupRecords(forceRefresh = false) {
   if (!userId) return;
   const container = document.getElementById("makeupRecordList");
   const recentContainer = document.getElementById("makeupRecentList");
@@ -2952,11 +3026,10 @@ async function loadMakeupRecords() {
   const e = document.getElementById("makeupEndDate").value;
 
   try {
-    const res = await fetchWithTimeout(
-      `${MAKEUP_API}?action=getRecords&userId=${encodeURIComponent(userId)}&start=${encodeURIComponent(s)}&end=${encodeURIComponent(e)}`,
-      { cache: "no-store" },
-      8000
-    );
+    const url = `${MAKEUP_API}?action=getRecords&userId=${encodeURIComponent(userId)}&start=${encodeURIComponent(s)}&end=${encodeURIComponent(e)}` +
+                (forceRefresh ? "&refresh=1" : "") +
+                `&_t=${Date.now()}`;
+    const res = await fetchWithTimeout(url, { cache: "no-store" }, 8000);
     const data = await res.json();
 
     cachedMakeupRecords = Array.isArray(data) ? data : [];
@@ -3095,14 +3168,14 @@ document.getElementById("makeupStatusPills").addEventListener("click", (e) => {
   renderMakeupRecordsPage();
 });
 
-document.getElementById("btnMakeupSearch").onclick = loadMakeupRecords;
+document.getElementById("btnMakeupSearch").onclick = () => loadMakeupRecords(true);
 document.getElementById("btnMakeupClear").onclick = () => {
   document.getElementById("makeupStartDate").value = "";
   document.getElementById("makeupEndDate").value = "";
   document.getElementById("makeupSearch").value = "";
   currentMakeupStatusFilter = "ALL";
   document.querySelectorAll("#makeupStatusPills .status-pill").forEach(p => p.classList.toggle("active", p.dataset.status === "ALL"));
-  loadMakeupRecords();
+  loadMakeupRecords(true);
 };
 
 document.getElementById("btnSubmitMakeup").addEventListener("click", async () => {
@@ -3169,7 +3242,7 @@ document.getElementById("btnSubmitMakeup").addEventListener("click", async () =>
       customClass: { popup: "custom-swal-popup" }
     });
 
-    await Promise.all([loadMakeupToday(), loadMakeupRecords(), updateTodayRecords(true)]);
+    await Promise.all([loadMakeupToday(true), loadMakeupRecords(true), updateTodayRecords(true)]);
     switchMakeupSub("records");
   } catch (err) {
     showSwal({ icon: "error", title: "補打卡失敗", text: err.message || "網路錯誤，請稍後再試", customClass: { popup: "custom-swal-popup" } });
@@ -3233,7 +3306,7 @@ async function checkSalaryAccess() {
   }
 
   try {
-    const res = await fetchWithTimeout(`${SALARY_API}?uid=&lineid=${encodeURIComponent(userId)}`, { cache: "no-store" }, 8000);
+    const res = await fetchWithTimeout(`${SALARY_API}?uid=&lineid=${encodeURIComponent(userId)}&_t=${Date.now()}`, { cache: "no-store" }, 8000);
     const data = await res.json();
     if (data && data.length > 1) {
       preMsg.innerText = "";
@@ -3429,7 +3502,7 @@ async function querySalary(silent = false) {
   }
 
   try {
-    const res = await fetchWithTimeout(`${SALARY_API}?uid=${encodeURIComponent(uid)}&lineid=${encodeURIComponent(userId)}`, { cache: "no-store" }, 8000);
+    const res = await fetchWithTimeout(`${SALARY_API}?uid=${encodeURIComponent(uid)}&lineid=${encodeURIComponent(userId)}&_t=${Date.now()}`, { cache: "no-store" }, 8000);
     const data = await res.json();
 
     if (!silent) {
@@ -3621,7 +3694,7 @@ async function initLiffSession() {
     if (decoded && decoded.sub) {
       applyProfileUI(decoded.name, decoded.picture, decoded.sub);
       if (decoded.sub !== prevUid || !dataReady) {
-        await loadInitAppData(decoded.sub);
+        await loadInitAppData(decoded.sub, true);
       }
       startBackgroundTabsPreload();
     }
@@ -3631,7 +3704,7 @@ async function initLiffSession() {
     applyProfileUI(profile.displayName, profile.pictureUrl, profile.userId);
 
     if (uidChanged || !dataReady) {
-      await loadInitAppData(profile.userId);
+      await loadInitAppData(profile.userId, true);
       startBackgroundTabsPreload();
     }
   } catch (error) {
@@ -3646,31 +3719,29 @@ if (document.readyState === "loading") {
   initLiffSession();
 }
 
-// 切回前景時自動刷新 IP 與今日狀態（若距上次同步超過 60 秒）
+// 切回前景時強制刷新 IP 與後端最新據點 / 今日打卡紀錄
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && userId) {
-    preloadIP(true);
-    if (Date.now() - lastClockSyncAt > 60000) {
-      updateTodayRecords(false).catch(() => {});
+    const now = Date.now();
+    if (now - lastVisibilitySyncAt > 2000) {
+      lastVisibilitySyncAt = now;
+      preloadIP(true);
+      loadInitAppData(userId, true);
     }
+    scheduleAutoClockSync();
+  } else {
+    clearTimeout(autoClockSyncTimer);
+  }
+});
+
+// 網路斷線重連時自動同步最新後端設定
+window.addEventListener("online", () => {
+  if (userId) {
+    preloadIP(true);
+    loadInitAppData(userId, true);
   }
 });
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+`
