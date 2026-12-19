@@ -4,19 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>員工整合服務系統</title>
-<!-- 預先建立連線，加速 DNS 與 TLS 握手 -->
-<link rel="preconnect" href="https://script.google.com" crossorigin>
-<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<link rel="preconnect" href="https://static.line-scdn.net" crossorigin>
-<link rel="preconnect" href="https://api.line.me" crossorigin>
-<link rel="preconnect" href="https://profile.line-scdn.net" crossorigin>
-<link rel="preconnect" href="https://1.1.1.1" crossorigin>
-<link rel="dns-prefetch" href="https://ipv4.icanhazip.com">
-<link rel="dns-prefetch" href="https://api4.ipify.org">
-
-<!-- 非阻塞載入外部腳本，讓畫面、快取與 IP/GPS 初始化 0ms 立即啟動 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
-<script src="https://static.line-scdn.net/liff/edge/2/sdk.js" async onload="window.__onLiffScriptLoaded && window.__onLiffScriptLoaded()" onerror="window.__onLiffScriptError && window.__onLiffScriptError()"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 
 <style>
   :root {
@@ -41,10 +30,6 @@
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-  html, body, button {
-    touch-action: manipulation;
-  }
-
   html, body {
     margin: 0;
     padding: 0;
@@ -54,14 +39,6 @@
     color: var(--text);
     font-size: 18px;
     -webkit-text-size-adjust: 100%;
-  }
-
-  button {
-    user-select: none;
-  }
-
-  button:disabled {
-    pointer-events: none;
   }
 
   .app-shell {
@@ -150,7 +127,6 @@
     flex-shrink: 0;
   }
   .refresh-btn:active { background: #e2e8f0; }
-  .refresh-btn:disabled { opacity: 0.6; }
   .spin { animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -550,7 +526,7 @@
     cursor: pointer;
     color: #ffffff;
     box-shadow: 0 6px 14px rgba(0,0,0,0.16);
-    transition: transform 0.08s ease, opacity 0.15s ease;
+    transition: transform 0.15s, opacity 0.15s;
   }
   #btnStart { background: linear-gradient(135deg, #f97316, #dc2626); }
   #btnEnd { background: linear-gradient(135deg, #2563eb, #1e40af); }
@@ -560,7 +536,7 @@
     box-shadow: none;
     transform: none;
   }
-  .clock-buttons button:not(:disabled):active { transform: scale(0.96); }
+  .clock-buttons button:not(:disabled):active { transform: scale(0.97); }
 
   .refresh-hint-btn {
     border: 2px solid var(--primary);
@@ -608,7 +584,6 @@
     border: none;
     box-shadow: 0 6px 14px rgba(107, 33, 168, 0.28);
   }
-  #btnApprove:disabled { opacity: 0.65; }
 
   /* =========================================================
      分頁 2：請假系統專用補充樣式
@@ -694,6 +669,7 @@
     box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
   }
 
+  /* 修正 iOS LINE WebView 日期框不重疊、不溢出 */
   .makeup-date-pair {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1618,22 +1594,15 @@ const MAKEUP_API  = CLOCK_API;
 const SALARY_API  = "https://script.google.com/macros/s/AKfycbzCGnlurATtmipIZBZepRwWzQeRTKOV5DqEdA4IjWHHGY-MT4fuQAZqUC729tLsYVD5/exec";
 
 const STATIC_CACHE_KEY = "smart_clock_static_v1";
-const IP_CACHE_KEY = "smart_clock_ip_v1";
-const IP_TTL_MS = 30 * 1000;
-const CLICK_DEBOUNCE_MS = 800;           // 領先防抖：800ms 內忽略重複連點
-const POST_SUCCESS_COOLDOWN_MS = 1500;   // 打卡完成後按鈕冷卻時間
-const SAME_STATUS_GUARD_MS = 5000;       // 5 秒內防止同狀態重複打卡
-const RECORDS_REFRESH_DEBOUNCE_MS = 1000;
-const ALLOWED_CHAT_TYPES = ["utou", "group", "room"];
+
+// 腳本載入立刻發送 ping 喚醒打卡 GAS 容器
+fetch(`${CLOCK_API}?ping=1`, { cache: "no-store" }).catch(() => {});
 
 /* =========================================================
    全域共用狀態與工具函式
 ========================================================= */
 let userId = "", userName = "";
 let currentMainTab = "clock";
-let liffInitialized = false;
-let liffInitPromise = null;
-let cachedChatPermState = null;
 
 function escapeHtml(str) {
   return String(str ?? "")
@@ -1644,52 +1613,14 @@ function escapeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 
-function sanitizeText(value, fallback, maxLen = 200) {
-  const cleaned = String(value ?? "").replace(/[\u0000-\u001F\u007F]/g, " ").trim();
-  return (cleaned || fallback).slice(0, maxLen);
-}
-
 async function fetchWithTimeout(url, options = {}, timeout = 8000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
   try {
-    return await fetch(url, { ...options, signal: controller.signal, cache: "no-store" });
+    return await fetch(url, { ...options, signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
-}
-
-function ensureSwal(timeoutMs = 3000) {
-  if (typeof Swal !== "undefined") return Promise.resolve(true);
-  return new Promise(resolve => {
-    const start = Date.now();
-    const timer = setInterval(() => {
-      if (typeof Swal !== "undefined") {
-        clearInterval(timer);
-        resolve(true);
-      } else if (Date.now() - start >= timeoutMs) {
-        clearInterval(timer);
-        resolve(false);
-      }
-    }, 25);
-  });
-}
-
-async function showSimpleAlert(icon, title, text, isHtml = false, extraOpts = {}) {
-  const ready = await ensureSwal(2500);
-  if (ready) {
-    const opts = {
-      icon,
-      title,
-      confirmButtonText: "確定",
-      customClass: { popup: "custom-swal-popup" },
-      ...extraOpts
-    };
-    if (isHtml) opts.html = text;
-    else opts.text = text;
-    return Swal.fire(opts);
-  }
-  alert(`${title}\n${String(text).replace(/<[^>]+>/g, "")}`);
 }
 
 function getTodayString() {
@@ -1735,10 +1666,8 @@ setInterval(updateDateTime, 1000);
 updateDateTime();
 
 /* =========================================================
-   主分頁切換與全域重整（含防連點鎖）
+   主分頁切換與全域重整
 ========================================================= */
-let isGlobalRefreshing = false;
-
 function switchMainTab(tab) {
   currentMainTab = tab;
   document.querySelectorAll(".main-page").forEach(p => p.classList.remove("active"));
@@ -1761,15 +1690,12 @@ function switchMainTab(tab) {
 }
 
 document.getElementById("btnGlobalRefresh").addEventListener("click", async () => {
-  if (!userId || isGlobalRefreshing) return;
-  isGlobalRefreshing = true;
-  const refreshBtn = document.getElementById("btnGlobalRefresh");
+  if (!userId) return;
   const icon = document.getElementById("refreshIcon");
-  refreshBtn.disabled = true;
   icon.classList.add("spin");
   try {
     if (currentMainTab === "clock") {
-      await Promise.all([loadInitAppData(userId), preloadIP(true)]);
+      await Promise.all([loadInitAppData(userId), preloadIP()]);
     } else if (currentMainTab === "leave") {
       await refreshLeaveData();
     } else if (currentMainTab === "makeup") {
@@ -1783,23 +1709,15 @@ document.getElementById("btnGlobalRefresh").addEventListener("click", async () =
     }
   } finally {
     icon.classList.remove("spin");
-    refreshBtn.disabled = false;
-    isGlobalRefreshing = false;
   }
 });
 
 /* =========================================================
-   模組一：專業人資打卡管理系統（極速 IP 競速 + 雙軌 GPS + 防連點）
+   模組一：專業人資打卡管理系統
 ========================================================= */
 let dataReady = false;
 let statusLoaded = false;
 let isSubmittingClock = false;
-let isNavigatingApprove = false;
-let lastClockTriggerTs = 0;
-let lastSuccessClock = { status: "", ts: 0 };
-let clockCooldownTimer = null;
-let lastClockRecordsRefreshTs = 0;
-let lastStatusEvalTs = 0;
 
 let MANAGERS = [];
 let COMPANIES = [];
@@ -1807,16 +1725,14 @@ let isManager = false;
 
 let lastGPS = null;
 let gpsErrorState = false;
-let gpsWatchId = null;
 let cachedIP = "";
-let ipInFlightPromise = null;
+let ipChecked = false;
 let lastRangeStatus = null;
 
 const btnStart = document.getElementById("btnStart");
 const btnEnd = document.getElementById("btnEnd");
 const statusInfo = document.getElementById("statusInfo");
 const todayRecordsEl = document.getElementById("todayRecords");
-const btnApproveEl = document.getElementById("btnApprove");
 
 try {
   const rawStatic = localStorage.getItem(STATIC_CACHE_KEY);
@@ -1837,150 +1753,23 @@ function saveStaticCache() {
   } catch (_) {}
 }
 
-function getTodayClockCacheKey(uid = userId) {
-  return `cached_today_clock_${getTodayString()}_${uid}`;
-}
-
-function saveTodayClockCache(data, uid = userId) {
-  if (!uid || !Array.isArray(data)) return;
-  try {
-    localStorage.setItem(getTodayClockCacheKey(uid), JSON.stringify(data));
-  } catch (_) {}
-}
-
-function loadClockUserFromCache() {
-  try {
-    const cachedUid = localStorage.getItem("cached_clock_userId");
-    const cachedName = localStorage.getItem("cached_clock_userName");
-    const cachedPic = localStorage.getItem("cached_clock_pictureUrl");
-    if (cachedUid) {
-      applyProfileUI(cachedName || "員工", cachedPic || "", cachedUid, false);
-      const cachedRecs = localStorage.getItem(getTodayClockCacheKey(cachedUid));
-      if (cachedRecs) {
-        renderTodayRecords(JSON.parse(cachedRecs), false);
-      }
-    }
-  } catch (_) {}
-}
-
 function setButtonsLock(lock, textStart = "上班", textEnd = "下班") {
-  if (isSubmittingClock || clockCooldownTimer) return;
+  if (isSubmittingClock) return;
   btnStart.disabled = lock;
   btnEnd.disabled = lock;
   btnStart.textContent = textStart;
   btnEnd.textContent = textEnd;
 }
 
-function startPostSuccessCooldown() {
-  if (clockCooldownTimer) clearTimeout(clockCooldownTimer);
-  btnStart.disabled = true;
-  btnEnd.disabled = true;
-  clockCooldownTimer = setTimeout(() => {
-    clockCooldownTimer = null;
-    evaluateLocalStatus();
-  }, POST_SUCCESS_COOLDOWN_MS);
-}
-
-function isValidIPv4(ip) {
-  return /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/.test(ip);
-}
-
-function getCachedIP(allowExpired = false) {
+async function preloadIP() {
   try {
-    const raw = sessionStorage.getItem(IP_CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed && isValidIPv4(parsed.ip)) {
-      if (allowExpired || (Date.now() - parsed.ts) < IP_TTL_MS) return parsed.ip;
-    }
+    const res = await fetchWithTimeout("https://api.ipify.org?format=json", { cache: "no-store" }, 1500);
+    const data = await res.json();
+    if (data && data.ip) cachedIP = data.ip;
   } catch (_) {}
-  return null;
+  ipChecked = true;
+  evaluateLocalStatus();
 }
-
-// 極速 IPv4 多節點競速（1.1.1.1 免 DNS 解析，台灣約 15~40ms）
-async function fetchFastIPv4(timeoutMs = 1500) {
-  const endpoints = [
-    {
-      url: "https://1.1.1.1/cdn-cgi/trace",
-      parse: txt => {
-        const m = txt.match(/^ip=([^\r\n]+)/m);
-        return m ? m[1].trim() : "";
-      }
-    },
-    {
-      url: "https://ipv4.icanhazip.com/",
-      parse: txt => txt.trim()
-    },
-    {
-      url: "https://api4.ipify.org?format=json",
-      parse: txt => String(JSON.parse(txt).ip || "").trim()
-    }
-  ];
-
-  const controllers = endpoints.map(() => new AbortController());
-  const timer = setTimeout(() => controllers.forEach(c => c.abort()), timeoutMs);
-
-  const tasks = endpoints.map(async (ep, idx) => {
-    const res = await fetch(ep.url, { signal: controllers[idx].signal, cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const text = await res.text();
-    const ip = ep.parse(text);
-    if (!isValidIPv4(ip)) throw new Error("Invalid IPv4");
-    controllers.forEach((c, i) => { if (i !== idx) c.abort(); });
-    return ip;
-  });
-
-  try {
-    const ip = await Promise.any(tasks);
-    clearTimeout(timer);
-    return ip;
-  } catch (err) {
-    clearTimeout(timer);
-    throw err;
-  }
-}
-
-async function preloadIP(forceRefresh = false) {
-  if (!forceRefresh) {
-    const cached = getCachedIP(false);
-    if (cached) {
-      cachedIP = cached;
-      evaluateLocalStatus();
-      return cached;
-    }
-  }
-
-  if (ipInFlightPromise && !forceRefresh) {
-    return ipInFlightPromise;
-  }
-
-  const task = (async () => {
-    try {
-      const ip = await fetchFastIPv4(1500);
-      cachedIP = ip;
-      sessionStorage.setItem(IP_CACHE_KEY, JSON.stringify({ ip, ts: Date.now() }));
-    } catch (_) {
-      try {
-        const res = await fetchWithTimeout("https://api.ipify.org?format=json", {}, 1500);
-        const data = await res.json();
-        if (data && data.ip) {
-          cachedIP = String(data.ip).trim();
-          sessionStorage.setItem(IP_CACHE_KEY, JSON.stringify({ ip: cachedIP, ts: Date.now() }));
-        }
-      } catch (_) {
-        cachedIP = getCachedIP(true) || cachedIP || "";
-      }
-    } finally {
-      ipInFlightPromise = null;
-      evaluateLocalStatus();
-    }
-    return cachedIP;
-  })();
-
-  ipInFlightPromise = task;
-  return task;
-}
-
 function getIP() { return cachedIP || ""; }
 
 function calcDistance(lat1, lng1, lat2, lng2) {
@@ -2026,7 +1815,6 @@ function checkCompanyLocal(lat, lng, ip) {
 }
 
 function evaluateLocalStatus() {
-  lastStatusEvalTs = Date.now();
   if (!COMPANIES.length) return;
 
   const cleanIp = getIP();
@@ -2038,12 +1826,9 @@ function evaluateLocalStatus() {
     statusLoaded = true;
     statusInfo.style.background = "#16a34a";
     statusInfo.textContent = "有效打卡區";
-    setButtonsLock(!userId, "上班", "下班");
+    setButtonsLock(false, "上班", "下班");
     return;
   }
-
-  // 非公司 IP 時確保 GPS 監聽已啟動
-  startGPSWatcher();
 
   if (!hasGPS) {
     if (gpsErrorState) {
@@ -2051,9 +1836,9 @@ function evaluateLocalStatus() {
       statusLoaded = true;
       statusInfo.style.background = "#dc2626";
       statusInfo.textContent = "未取得定位";
-      if (isManager && userId) setButtonsLock(false, "上班 (主管)", "下班 (主管)");
+      if (isManager) setButtonsLock(false, "上班 (主管)", "下班 (主管)");
       else setButtonsLock(true, "請開啟定位", "請開啟定位");
-    } else if (isManager && userId) {
+    } else if (isManager) {
       lastRangeStatus = "無效打卡區";
       statusLoaded = true;
       statusInfo.style.background = "#64748b";
@@ -2073,78 +1858,40 @@ function evaluateLocalStatus() {
   if (check.rangeStatus === "有效打卡區") {
     statusInfo.style.background = "#16a34a";
     statusInfo.textContent = "有效打卡區";
-    setButtonsLock(!userId, "上班", "下班");
+    setButtonsLock(false, "上班", "下班");
   } else {
     statusInfo.style.background = "#dc2626";
     const distText = check.distance !== null ? ` (${check.distance}公尺)` : "";
     statusInfo.textContent = "無效打卡區" + distText;
-    if (isManager && userId) setButtonsLock(false, "上班 (主管)", "下班 (主管)");
+    if (isManager) setButtonsLock(false, "上班 (主管)", "下班 (主管)");
     else setButtonsLock(true, "上班", "下班");
   }
 }
 
-function saveGPSPosition(pos, highAccuracy) {
-  const lat = pos?.coords?.latitude;
-  const lng = pos?.coords?.longitude;
-  if (typeof lat !== "number" || typeof lng !== "number") return;
-  const accuracy = pos.coords.accuracy || 9999;
-  const now = Date.now();
-
-  if (
-    lastGPS &&
-    (now - lastGPS.ts) < 20000 &&
-    !highAccuracy &&
-    lastGPS.highAccuracy &&
-    lastGPS.accuracy <= accuracy
-  ) {
-    return;
-  }
-  gpsErrorState = false;
-  lastGPS = { lat, lng, accuracy, ts: now, highAccuracy };
-  evaluateLocalStatus();
-}
-
-function startGPSWatcher() {
+function initGPSWatcher() {
   if (!navigator.geolocation) {
     gpsErrorState = true;
     evaluateLocalStatus();
     return;
   }
-  // 1. 低功耗快速首鎖（約 100~300ms 取得基地台/Wi-Fi 位置）
-  if (!lastGPS || (Date.now() - lastGPS.ts) > 30000) {
-    navigator.geolocation.getCurrentPosition(
-      pos => saveGPSPosition(pos, false),
-      () => {},
-      { enableHighAccuracy: false, maximumAge: 60000, timeout: 1500 }
-    );
-  }
-  // 2. 高精度持續追蹤
-  if (gpsWatchId === null) {
-    gpsWatchId = navigator.geolocation.watchPosition(
-      pos => saveGPSPosition(pos, true),
-      err => {
-        console.warn("GPS錯誤:", err);
-        if (!lastGPS) {
-          gpsErrorState = true;
-          evaluateLocalStatus();
-        }
-      },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 6000 }
-    );
-  }
+  navigator.geolocation.watchPosition(pos => {
+    gpsErrorState = false;
+    lastGPS = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    evaluateLocalStatus();
+  }, err => {
+    console.warn("GPS錯誤:", err);
+    if (!lastGPS) {
+      gpsErrorState = true;
+      evaluateLocalStatus();
+    }
+  }, {
+    enableHighAccuracy: true,
+    maximumAge: 5000,
+    timeout: 6000
+  });
 }
 
-function stopGPSWatcher() {
-  if (gpsWatchId !== null && navigator.geolocation) {
-    navigator.geolocation.clearWatch(gpsWatchId);
-    gpsWatchId = null;
-  }
-}
-
-function renderTodayRecords(data, saveCache = true) {
-  if (saveCache && Array.isArray(data)) {
-    saveTodayClockCache(data, userId);
-  }
+function renderTodayRecords(data) {
   if (!data || !data.length) {
     todayRecordsEl.innerHTML = `<div class="records-empty">今日尚無打卡紀錄</div>`;
     return;
@@ -2169,7 +1916,7 @@ async function loadInitAppData(uid) {
   try {
     const res = await fetchWithTimeout(
       `${CLOCK_API}?action=initApp&userId=${encodeURIComponent(uid)}`,
-      {},
+      { cache: "no-store" },
       7000
     );
     const data = await res.json();
@@ -2179,16 +1926,14 @@ async function loadInitAppData(uid) {
     saveStaticCache();
 
     isManager = MANAGERS.includes(uid);
-    btnApproveEl.style.display = isManager ? "block" : "none";
+    document.getElementById("btnApprove").style.display = isManager ? "block" : "none";
 
-    if (Array.isArray(data.todayRecords)) renderTodayRecords(data.todayRecords, true);
+    if (Array.isArray(data.todayRecords)) renderTodayRecords(data.todayRecords);
     dataReady = true;
     evaluateLocalStatus();
   } catch (err) {
     console.error("initApp 載入失敗:", err);
-    if (!localStorage.getItem(getTodayClockCacheKey(uid))) {
-      todayRecordsEl.innerHTML = `<div class="records-empty" style="color:#b91c1c;">資料載入失敗，請點右上角重整</div>`;
-    }
+    todayRecordsEl.innerHTML = `<div class="records-empty" style="color:#b91c1c;">資料載入失敗，請點右上角重整</div>`;
   }
 }
 
@@ -2197,93 +1942,26 @@ async function updateTodayRecords(forceRefresh = false) {
   try {
     const url = `${CLOCK_API}?action=getToday&userId=${encodeURIComponent(userId)}&date=${getTodayString()}` +
                 (forceRefresh ? "&refresh=1" : "");
-    const res = await fetchWithTimeout(url, {}, 6000);
+    const res = await fetchWithTimeout(url, { cache: "no-store" }, 6000);
     const data = await res.json();
-    renderTodayRecords(data, true);
+    renderTodayRecords(data);
   } catch (err) {
     console.error(err);
-    if (!localStorage.getItem(getTodayClockCacheKey(userId))) {
-      todayRecordsEl.innerHTML = `<div class="records-empty" style="color:#b91c1c;">今日打卡紀錄讀取失敗</div>`;
-    }
+    todayRecordsEl.innerHTML = `<div class="records-empty" style="color:#b91c1c;">今日打卡紀錄讀取失敗</div>`;
   }
 }
 
 function refreshTodayRecords() {
-  const now = Date.now();
-  if ((now - lastClockRecordsRefreshTs) < RECORDS_REFRESH_DEBOUNCE_MS) return;
-  lastClockRecordsRefreshTs = now;
   todayRecordsEl.innerHTML = `<div class="records-empty">正在更新紀錄…</div>`;
   updateTodayRecords(true);
 }
 
-/* =========================================================
-   LIFF 非同步單例初始化 + 秒回復訊息發送
-========================================================= */
-function waitForLiffSdk(timeoutMs = 8000) {
-  if (typeof liff !== "undefined") return Promise.resolve(true);
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("LIFF SDK 載入逾時")), timeoutMs);
-    window.__onLiffScriptLoaded = () => {
-      clearTimeout(timer);
-      resolve(true);
-    };
-    window.__onLiffScriptError = () => {
-      clearTimeout(timer);
-      reject(new Error("LIFF SDK 載入失敗"));
-    };
-  });
-}
-
-async function initLiffOnce() {
-  if (liffInitialized) return true;
-  if (!liffInitPromise) {
-    liffInitPromise = (async () => {
-      await waitForLiffSdk(8000);
-      await liff.init({ liffId: LIFF_ID });
-      liffInitialized = true;
-      return true;
-    })().catch(err => {
-      liffInitPromise = null;
-      throw err;
-    });
-  }
-  return liffInitPromise;
-}
-
-async function precheckChatWritePermission() {
-  try {
-    if (liffInitialized && liff.isInClient() && liff.permission && typeof liff.permission.query === "function") {
-      const perm = await liff.permission.query("chat_message.write");
-      cachedChatPermState = perm.state;
-    }
-  } catch (_) {}
-}
-
-async function ensureChatWritePermission() {
-  if (cachedChatPermState === "granted") return { ok: true };
-  if (!liff.permission || typeof liff.permission.query !== "function") return { ok: true };
-  try {
-    const perm = await liff.permission.query("chat_message.write");
-    cachedChatPermState = perm.state;
-    if (perm.state === "granted") return { ok: true };
-    if (perm.state === "prompt" && typeof liff.permission.requestAll === "function") {
-      await liff.permission.requestAll();
-      const recheck = await liff.permission.query("chat_message.write");
-      cachedChatPermState = recheck.state;
-      return { ok: recheck.state === "granted", state: recheck.state };
-    }
-    return { ok: false, state: perm.state };
-  } catch (_) {
-    return { ok: true };
-  }
-}
-
 function buildFlexMessages(record) {
-  const safeName = sanitizeText(record.userName, "員工", 60);
-  const safeStatus = sanitizeText(record.status, "打卡", 20);
-  const safeDate = sanitizeText(record.date, getTodayString(), 30);
-  const safeTime = sanitizeText(record.time, "00:00:00", 30);
-  const safeCompany = sanitizeText(record.company, "未知位置", 60);
+  const safeName = String(record.userName || "員工").trim() || "員工";
+  const safeStatus = String(record.status || "打卡").trim() || "打卡";
+  const safeDate = String(record.date || getTodayString()).trim();
+  const safeTime = String(record.time || "00:00:00").trim();
+  const safeCompany = String(record.company || "未知位置").trim() || "未知位置";
 
   let headerColor = "#3498db";
   if (safeStatus === "下班") headerColor = "#2ecc71";
@@ -2298,7 +1976,7 @@ function buildFlexMessages(record) {
       header: {
         type: "box",
         layout: "vertical",
-        contents: [{ type: "text", text: `${safeName} 已打卡`, weight: "bold", size: "lg", color: "#ffffff", wrap: true }],
+        contents: [{ type: "text", text: `${safeName} 已打卡`, weight: "bold", size: "lg", color: "#ffffff" }],
         backgroundColor: headerColor,
         paddingAll: "12px"
       },
@@ -2307,99 +1985,49 @@ function buildFlexMessages(record) {
         layout: "vertical",
         spacing: "md",
         contents: [
-          { type: "text", text: `狀態：${safeStatus}`, wrap: true },
-          { type: "text", text: `時間：${safeDate} ${safeTime}`, wrap: true },
-          { type: "text", text: `位置：${safeCompany}`, wrap: true },
-          ...(reasonText ? [{ type: "text", text: reasonText, color: "#e67e22", wrap: true }] : [])
+          { type: "text", text: `狀態：${safeStatus}` },
+          { type: "text", text: `時間：${safeDate} ${safeTime}` },
+          { type: "text", text: `位置：${safeCompany}` },
+          ...(reasonText ? [{ type: "text", text: reasonText, color: "#e67e22" }] : [])
         ]
       }
     }
   }];
 }
 
-function buildTextFallbackMessages(record) {
-  const safeName = sanitizeText(record.userName, "員工", 60);
-  const safeStatus = sanitizeText(record.status, "打卡", 20);
-  const safeDate = sanitizeText(record.date, getTodayString(), 30);
-  const safeTime = sanitizeText(record.time, "00:00:00", 30);
-  const safeCompany = sanitizeText(record.company, "未知位置", 60);
-  return [{
-    type: "text",
-    text: `【打卡通知】\n人員：${safeName}\n狀態：${safeStatus}\n時間：${safeDate} ${safeTime}\n位置：${safeCompany}`
-  }];
-}
-
 async function sendSelfMessageWithRetry(record, retries = 2) {
-  try {
-    await initLiffOnce();
-  } catch (err) {
-    return { sent: false, reason: "liff_not_ready", error: err };
-  }
-
-  if (!liff.isInClient()) return { sent: false, reason: "not_in_client" };
-  if (!liff.isLoggedIn() || !liff.getAccessToken()) return { sent: false, reason: "token_expired" };
-
+  if (typeof liff === "undefined" || !liff.isInClient()) return { sent: false, reason: "not_in_client" };
   const ctx = liff.getContext ? liff.getContext() : null;
-  if (!ctx || !ALLOWED_CHAT_TYPES.includes(ctx.type)) return { sent: false, reason: "no_chat_context" };
-
-  const perm = await ensureChatWritePermission();
-  if (!perm.ok) return { sent: false, reason: "permission_denied" };
+  if (ctx && (ctx.type === "none" || ctx.type === "external")) return { sent: false, reason: "no_chat_context" };
 
   const messages = buildFlexMessages(record);
-  const textFallback = buildTextFallbackMessages(record);
-  let triedTextFallback = false;
   let lastErr = null;
-
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       await liff.sendMessages(messages);
       return { sent: true };
     } catch (err) {
       lastErr = err;
-      const errCode = String(err?.code || "");
-      const errMsg = String(err?.message || err || "");
-
-      if ((errCode === "400" || errCode === "INVALID_ARGUMENT") && !triedTextFallback) {
-        triedTextFallback = true;
-        try {
-          await liff.sendMessages(textFallback);
-          return { sent: true, fallbackText: true };
-        } catch (fallbackErr) {
-          lastErr = fallbackErr;
-        }
-      }
-
-      if (errCode === "401" || errCode === "UNAUTHORIZED" || /token|unauthorized/i.test(errMsg)) {
-        return { sent: false, reason: "token_expired", error: err };
-      }
-      if (errCode === "403" || errCode === "FORBIDDEN" || /permission|grant/i.test(errMsg)) {
-        cachedChatPermState = null;
-        return { sent: false, reason: "forbidden_context", error: err };
-      }
-
-      if (attempt < retries) await new Promise(r => setTimeout(r, 200 * (attempt + 1)));
+      if (attempt < retries) await new Promise(r => setTimeout(r, 300 * (attempt + 1)));
     }
   }
   return { sent: false, reason: "send_failed", error: lastErr };
 }
 
 async function showClockResultAndSendMsg(title, iconType, detailHtml, record) {
-  const swalReady = await ensureSwal(2500);
-  if (swalReady) {
-    Swal.fire({
-      icon: iconType,
-      title: title,
-      html: `
-        ${detailHtml}
-        <div id="msgSendStatus" class="msg-status-box">⏳ 正在傳送 LINE 打卡通知...</div>
-      `,
-      showConfirmButton: false,
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      backdrop: "rgba(15, 23, 42, 0.55)",
-      customClass: { popup: "custom-swal-popup" }
-    });
-  }
+  Swal.fire({
+    icon: iconType,
+    title: title,
+    html: `
+      ${detailHtml}
+      <div id="msgSendStatus" class="msg-status-box">⏳ 正在傳送 LINE 打卡通知...</div>
+    `,
+    showConfirmButton: false,
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    backdrop: "rgba(15, 23, 42, 0.55)",
+    customClass: { popup: "custom-swal-popup" }
+  });
 
   const res = await sendSelfMessageWithRetry(record, 2);
   const statusBox = document.getElementById("msgSendStatus");
@@ -2410,40 +2038,14 @@ async function showClockResultAndSendMsg(title, iconType, detailHtml, record) {
       statusBox.style.color = "#15803d";
       statusBox.innerHTML = "✅ LINE 打卡通知已送出";
     }
-    if (swalReady && Swal.isVisible()) {
-      Swal.update({ allowOutsideClick: true, allowEscapeKey: true });
-      setTimeout(() => { if (Swal.isVisible()) Swal.close(); }, 650);
-    }
+    setTimeout(() => { if (Swal.isVisible()) Swal.close(); }, 1500);
   } else if (res.reason === "not_in_client" || res.reason === "no_chat_context") {
     if (statusBox) {
       statusBox.style.background = "#fef3c7";
       statusBox.style.color = "#92400e";
       statusBox.innerHTML = "ℹ️ 請從 LINE 聊天室開啟以自動回傳訊息";
     }
-    if (swalReady) Swal.update({ showConfirmButton: true, confirmButtonText: "確定", allowOutsideClick: true });
-  } else if (res.reason === "forbidden_context") {
-    if (statusBox) {
-      statusBox.style.background = "#fef3c7";
-      statusBox.style.color = "#92400e";
-      statusBox.innerHTML = "⚠️ 請從 LINE 聊天室重新點擊開啟，才能發送通知（打卡已寫入）";
-    }
-    if (swalReady) Swal.update({ showConfirmButton: true, confirmButtonText: "確定", allowOutsideClick: true });
-  } else if (res.reason === "token_expired") {
-    if (statusBox) {
-      statusBox.style.background = "#fee2e2";
-      statusBox.style.color = "#b91c1c";
-      statusBox.innerHTML = `⚠️ 授權已過期（打卡已寫入）<br><button id="btnReloadPage" class="btn-retry-msg">重新載入</button>`;
-      const reloadBtn = document.getElementById("btnReloadPage");
-      if (reloadBtn) {
-        reloadBtn.onclick = () => {
-          if (reloadBtn.disabled) return;
-          reloadBtn.disabled = true;
-          reloadBtn.textContent = "載入中...";
-          location.reload();
-        };
-      }
-    }
-    if (swalReady) Swal.update({ showConfirmButton: true, confirmButtonText: "關閉", allowOutsideClick: true });
+    Swal.update({ showConfirmButton: true, confirmButtonText: "確定", allowOutsideClick: true });
   } else {
     if (statusBox) {
       statusBox.style.background = "#fee2e2";
@@ -2455,7 +2057,6 @@ async function showClockResultAndSendMsg(title, iconType, detailHtml, record) {
       const retryBtn = document.getElementById("btnRetryLineMsg");
       if (retryBtn) {
         retryBtn.onclick = async () => {
-          if (retryBtn.disabled) return;
           retryBtn.disabled = true;
           retryBtn.textContent = "傳送中...";
           const retryRes = await sendSelfMessageWithRetry(record, 1);
@@ -2463,7 +2064,7 @@ async function showClockResultAndSendMsg(title, iconType, detailHtml, record) {
             statusBox.style.background = "#dcfce7";
             statusBox.style.color = "#15803d";
             statusBox.innerHTML = "✅ LINE 打卡通知已送出";
-            setTimeout(() => { if (Swal.isVisible()) Swal.close(); }, 650);
+            setTimeout(() => { if (Swal.isVisible()) Swal.close(); }, 1200);
           } else {
             retryBtn.disabled = false;
             retryBtn.textContent = "重試傳送通知";
@@ -2471,7 +2072,7 @@ async function showClockResultAndSendMsg(title, iconType, detailHtml, record) {
         };
       }
     }
-    if (swalReady) Swal.update({ showConfirmButton: true, confirmButtonText: "關閉", allowOutsideClick: true });
+    Swal.update({ showConfirmButton: true, confirmButtonText: "關閉", allowOutsideClick: true });
   }
 }
 
@@ -2518,66 +2119,26 @@ function showClockLoading() {
 }
 
 async function clockInOut(status) {
-  const now = Date.now();
-
-  // 1. 同步防連點與領先防抖（首下 0ms 執行，800ms 內重複點擊直接忽略）
-  if (isSubmittingClock || clockCooldownTimer) return;
-  if ((now - lastClockTriggerTs) < CLICK_DEBOUNCE_MS) return;
-  lastClockTriggerTs = now;
-
-  // 2. 5 秒內防止同狀態重複打卡誤觸
-  if (lastSuccessClock.status === status && (now - lastSuccessClock.ts) < SAME_STATUS_GUARD_MS) {
-    await showSimpleAlert("info", "請勿重複點選", `剛已完成「${status}」打卡，請稍候再操作。`, false, {
-      timer: 1400,
-      showConfirmButton: false
-    });
-    return;
-  }
-
-  // 3. 立即同步上鎖，防止彈窗過程中連點疊加
-  isSubmittingClock = true;
-
+  if (isSubmittingClock) return;
   if (!userId || !statusLoaded) {
-    try {
-      await showSimpleAlert("info", "資料讀取或定位中", "請稍候完成定位後再試", false, {
-        timer: 1200,
-        showConfirmButton: false
-      });
-    } finally {
-      isSubmittingClock = false;
-      evaluateLocalStatus();
-    }
+    Swal.fire({ icon: "info", title: "資料讀取或定位中", timer: 1200, showConfirmButton: false, customClass: { popup: "custom-swal-popup" } });
     return;
   }
-
   if (lastRangeStatus !== "有效打卡區" && !isManager) {
-    try {
-      await showSimpleAlert("warning", "目前為無效打卡區", "請移至公司打卡範圍內再試", false, {
-        timer: 1600,
-        showConfirmButton: false
-      });
-    } finally {
-      isSubmittingClock = false;
-      evaluateLocalStatus();
-    }
+    Swal.fire({ icon: "warning", title: "目前為無效打卡區", text: "請移至公司打卡範圍內再試", timer: 1600, showConfirmButton: false, customClass: { popup: "custom-swal-popup" } });
     return;
   }
 
+  isSubmittingClock = true;
   btnStart.disabled = true;
   btnEnd.disabled = true;
+  showClockLoading();
 
-  const swalReady = await ensureSwal(2500);
-  if (swalReady) showClockLoading();
-
-  let clockSucceeded = false;
   try {
-    const ip = getIP() || await preloadIP(false);
-    const gpsPayload = lastGPS ? { lat: lastGPS.lat, lng: lastGPS.lng } : { lat: "", lng: "" };
-
     const res = await fetchWithTimeout(CLOCK_API, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ userId, userName, ip, gps: gpsPayload, status })
+      body: JSON.stringify({ userId, userName, ip: getIP(), gps: lastGPS || { lat: "", lng: "" }, status })
     }, 7000);
 
     const data = await res.json();
@@ -2588,21 +2149,19 @@ async function clockInOut(status) {
     const isExplicitFail = data.success === false || message.includes("失敗") || message.includes("錯誤") || message.includes("忙碌");
 
     if (isMaxLimit || isExplicitFail) {
-      if (swalReady) Swal.close();
-      await showSimpleAlert(
-        "warning",
-        isMaxLimit ? "已達打卡上限" : "打卡提示",
-        `<span style="color:#b91c1c;font-weight:700;">${escapeHtml(message || "打卡失敗，請檢查！")}</span>`,
-        true
-      );
+      Swal.close();
+      Swal.fire({
+        icon: "warning",
+        title: isMaxLimit ? "已達打卡上限" : "打卡提示",
+        html: `<span style="color:#b91c1c;font-weight:700;">${escapeHtml(message || "打卡失敗，請檢查！")}</span>`,
+        confirmButtonText: "確定",
+        customClass: { popup: "custom-swal-popup" }
+      });
       return;
     }
 
-    clockSucceeded = true;
-    lastSuccessClock = { status, ts: Date.now() };
-
     if (Array.isArray(data.todayRecords)) {
-      renderTodayRecords(data.todayRecords, true);
+      renderTodayRecords(data.todayRecords);
     } else {
       updateTodayRecords(true).catch(() => {});
     }
@@ -2623,12 +2182,9 @@ async function clockInOut(status) {
     if (makeupLoadedOnce) loadMakeupAll();
   } catch (err) {
     console.warn("打卡逾時或網路中斷，啟動 Fallback 機制:", err);
-    clockSucceeded = true;
-    lastSuccessClock = { status, ts: Date.now() };
-
-    const nowDate = new Date();
+    const now = new Date();
     const fallbackDate = getTodayString();
-    const fallbackTime = nowDate.toLocaleTimeString("zh-TW", { hour12: false });
+    const fallbackTime = now.toLocaleTimeString("zh-TW", { hour12: false });
     const localCheck = checkCompanyLocal(lastGPS ? lastGPS.lat : null, lastGPS ? lastGPS.lng : null, getIP());
 
     const record = {
@@ -2646,35 +2202,13 @@ async function clockInOut(status) {
     await showClockResultAndSendMsg("🎉 打卡成功！", "success", detailHtml, record);
   } finally {
     isSubmittingClock = false;
-    if (clockSucceeded) {
-      startPostSuccessCooldown();
-    } else {
-      evaluateLocalStatus();
-    }
+    evaluateLocalStatus();
   }
 }
 
 btnStart.onclick = () => clockInOut("上班");
 btnEnd.onclick = () => clockInOut("下班");
-
-btnApproveEl.onclick = () => {
-  if (isNavigatingApprove) return;
-  isNavigatingApprove = true;
-  btnApproveEl.disabled = true;
-  btnApproveEl.textContent = "載入簽核頁...";
-  window.location.href = APPROVE_URL;
-  setTimeout(() => {
-    isNavigatingApprove = false;
-    btnApproveEl.disabled = false;
-    btnApproveEl.textContent = "查看 | 簽核";
-  }, 3000);
-};
-
-window.addEventListener("pageshow", () => {
-  isNavigatingApprove = false;
-  btnApproveEl.disabled = false;
-  btnApproveEl.textContent = "查看 | 簽核";
-});
+document.getElementById("btnApprove").onclick = () => { window.location.href = APPROVE_URL; };
 
 /* =========================================================
    模組二：請假系統
@@ -2692,7 +2226,6 @@ let currentRequestId = (window.crypto && crypto.randomUUID)
   : `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 let calcTimer = null, calcController = null;
 let isCalculating = false, isSubmittingLeave = false, calculatedHours = 0;
-let lastLeaveSubmitClickTs = 0;
 const calcCache = new Map();
 
 function switchLeaveSub(sub) {
@@ -2709,7 +2242,7 @@ async function refreshLeaveData() {
   if (!userId) return;
   const ts = Date.now();
   const fetchJsonNoCache = (url) =>
-    fetchWithTimeout(url, {}, 10000).then(r => r.json());
+    fetchWithTimeout(url, { cache: "no-store" }, 10000).then(r => r.json());
 
   try {
     leaveSyncError = "";
@@ -2724,6 +2257,7 @@ async function refreshLeaveData() {
         cachedLeaveTypes = res.leaveTypes;
       }
     } else {
+      // 若後端尚未更新到 initData，自動退回舊版三支 API 同步資料
       const [infoRes, recRes, typesRes] = await Promise.all([
         fetchJsonNoCache(`${LEAVE_API}?action=getUserInfo&userId=${encodeURIComponent(userId)}&_t=${ts}`),
         fetchJsonNoCache(`${LEAVE_API}?action=getLeaveRecords&userId=${encodeURIComponent(userId)}&_t=${ts}`),
@@ -3038,43 +2572,40 @@ document.getElementById("statusPills").addEventListener("click", (e) => {
 });
 
 document.getElementById("btnSubmitLeave").addEventListener("click", async () => {
-  const now = Date.now();
-  if (isSubmittingLeave || (now - lastLeaveSubmitClickTs) < CLICK_DEBOUNCE_MS) return;
-  lastLeaveSubmitClickTs = now;
+  if (isSubmittingLeave) return;
+
+  const sD = document.getElementById("leaveStartDate").value, sT = document.getElementById("leaveStartTime").value;
+  const eD = document.getElementById("leaveEndDate").value, eT = document.getElementById("leaveEndTime").value;
+  const lType = document.getElementById("leaveType").value, lReason = document.getElementById("leaveReason").value.trim();
+
+  if (!userId) return Swal.fire({ icon: "warning", title: "尚未取得使用者身分", text: "請重新整理或於 LINE 中開啟", customClass: { popup: "custom-swal-popup" } });
+  if (!sD || !eD || !sT || !eT || !lType) return Swal.fire({ icon: "warning", title: "資料不完整", text: "請完整選擇假別與起迄日期時間", customClass: { popup: "custom-swal-popup" } });
+  if (parseDateTime(eD, eT) <= parseDateTime(sD, sT)) return Swal.fire({ icon: "warning", title: "時間設定有誤", text: "終止時間必須晚於開始時間", customClass: { popup: "custom-swal-popup" } });
+  if (isCalculating) return Swal.fire({ icon: "info", title: "時數計算中", text: "請稍候 1 秒再按送出", customClass: { popup: "custom-swal-popup" } });
+  if (calculatedHours <= 0) return Swal.fire({ icon: "warning", title: "無法申請", text: (lType === "加班" || lType === "補休") ? "請假時數必須大於 0" : "查無符合排班時間", customClass: { popup: "custom-swal-popup" } });
+  if (checkOverlapLocal(sD, sT, eD, eT)) return Swal.fire({ icon: "error", title: "時間重疊", text: "該時段與您既有的請假紀錄重疊", customClass: { popup: "custom-swal-popup" } });
+  if (lType === "特休" && calculatedHours > remainHours) return Swal.fire({ icon: "error", title: "特休時數不足", text: `目前剩餘特休為 ${remainHours} 小時`, customClass: { popup: "custom-swal-popup" } });
+
+  const confirmRes = await Swal.fire({
+    title: "確認送出申請？",
+    html: `<div style="text-align:left;font-size:19px;">
+      <div><b>假別：</b>${escapeHtml(lType)}</div>
+      <div><b>時間：</b>${normalizeDateSlash(sD)} ${sT} ～ ${normalizeDateSlash(eD)} ${eT}</div>
+      <div><b>總計時數：</b><span style="color:#1d4ed8;font-weight:800;">${calculatedHours} 小時</span></div>
+      <div><b>事由：</b>${lReason ? escapeHtml(lReason) : "無"}</div>
+    </div>`,
+    icon: "question", showCancelButton: true,
+    confirmButtonText: "確認送出", cancelButtonText: "返回修改", confirmButtonColor: "#16a34a",
+    customClass: { popup: "custom-swal-popup" }
+  });
+  if (!confirmRes.isConfirmed) return;
+
   isSubmittingLeave = true;
-
   const submitBtn = document.getElementById("btnSubmitLeave");
+  submitBtn.disabled = true; submitBtn.textContent = "送出處理中...";
+  Swal.fire({ title: "正在儲存申請...", allowOutsideClick: false, customClass: { popup: "custom-swal-popup" }, didOpen: () => Swal.showLoading() });
+
   try {
-    await ensureSwal(2500);
-    const sD = document.getElementById("leaveStartDate").value, sT = document.getElementById("leaveStartTime").value;
-    const eD = document.getElementById("leaveEndDate").value, eT = document.getElementById("leaveEndTime").value;
-    const lType = document.getElementById("leaveType").value, lReason = document.getElementById("leaveReason").value.trim();
-
-    if (!userId) return Swal.fire({ icon: "warning", title: "尚未取得使用者身分", text: "請重新整理或於 LINE 中開啟", customClass: { popup: "custom-swal-popup" } });
-    if (!sD || !eD || !sT || !eT || !lType) return Swal.fire({ icon: "warning", title: "資料不完整", text: "請完整選擇假別與起迄日期時間", customClass: { popup: "custom-swal-popup" } });
-    if (parseDateTime(eD, eT) <= parseDateTime(sD, sT)) return Swal.fire({ icon: "warning", title: "時間設定有誤", text: "終止時間必須晚於開始時間", customClass: { popup: "custom-swal-popup" } });
-    if (isCalculating) return Swal.fire({ icon: "info", title: "時數計算中", text: "請稍候 1 秒再按送出", customClass: { popup: "custom-swal-popup" } });
-    if (calculatedHours <= 0) return Swal.fire({ icon: "warning", title: "無法申請", text: (lType === "加班" || lType === "補休") ? "請假時數必須大於 0" : "查無符合排班時間", customClass: { popup: "custom-swal-popup" } });
-    if (checkOverlapLocal(sD, sT, eD, eT)) return Swal.fire({ icon: "error", title: "時間重疊", text: "該時段與您既有的請假紀錄重疊", customClass: { popup: "custom-swal-popup" } });
-    if (lType === "特休" && calculatedHours > remainHours) return Swal.fire({ icon: "error", title: "特休時數不足", text: `目前剩餘特休為 ${remainHours} 小時`, customClass: { popup: "custom-swal-popup" } });
-
-    const confirmRes = await Swal.fire({
-      title: "確認送出申請？",
-      html: `<div style="text-align:left;font-size:19px;">
-        <div><b>假別：</b>${escapeHtml(lType)}</div>
-        <div><b>時間：</b>${normalizeDateSlash(sD)} ${sT} ～ ${normalizeDateSlash(eD)} ${eT}</div>
-        <div><b>總計時數：</b><span style="color:#1d4ed8;font-weight:800;">${calculatedHours} 小時</span></div>
-        <div><b>事由：</b>${lReason ? escapeHtml(lReason) : "無"}</div>
-      </div>`,
-      icon: "question", showCancelButton: true,
-      confirmButtonText: "確認送出", cancelButtonText: "返回修改", confirmButtonColor: "#16a34a",
-      customClass: { popup: "custom-swal-popup" }
-    });
-    if (!confirmRes.isConfirmed) return;
-
-    submitBtn.disabled = true; submitBtn.textContent = "送出處理中...";
-    Swal.fire({ title: "正在儲存申請...", allowOutsideClick: false, customClass: { popup: "custom-swal-popup" }, didOpen: () => Swal.showLoading() });
-
     const result = await fetch(LEAVE_API, {
       method: "POST",
       body: JSON.stringify({
@@ -3092,6 +2623,7 @@ document.getElementById("btnSubmitLeave").addEventListener("click", async () => 
     document.getElementById("leaveReason").value = "";
     calcCache.clear();
 
+    // 立即寫入前台快取並渲染，避免等待第二次 GET 時畫面空白
     leaveSyncError = "";
     if (Array.isArray(result.leaveRecords)) {
       cachedLeaveRecords = result.leaveRecords;
@@ -3133,7 +2665,6 @@ let currentMakeupStatusFilter = "ALL";
 let selectedMakeupStatus = "上班";
 let cachedMakeupRecords = [];
 let isSubmittingMakeup = false;
-let lastMakeupSubmitClickTs = 0;
 
 function initMakeupDateRange() {
   const now = new Date();
@@ -3403,43 +2934,40 @@ document.getElementById("btnMakeupClear").onclick = () => {
 };
 
 document.getElementById("btnSubmitMakeup").addEventListener("click", async () => {
-  const now = Date.now();
-  if (isSubmittingMakeup || (now - lastMakeupSubmitClickTs) < CLICK_DEBOUNCE_MS) return;
-  lastMakeupSubmitClickTs = now;
+  if (isSubmittingMakeup) return;
+
+  const mDate = document.getElementById("makeupDate").value;
+  const mTime = document.getElementById("makeupTime").value;
+  const mReason = document.getElementById("makeupReason").value.trim();
+  const today = toLocalDateInput();
+
+  if (!userId) return Swal.fire({ icon: "warning", title: "尚未取得使用者身分", text: "請重新整理或於 LINE 中開啟", customClass: { popup: "custom-swal-popup" } });
+  if (!mDate || !mTime) return Swal.fire({ icon: "warning", title: "資料不完整", text: "請填寫完整補打卡日期與時間", customClass: { popup: "custom-swal-popup" } });
+  if (mDate > today) return Swal.fire({ icon: "warning", title: "日期無效", text: "補打卡日期不可超過今日", customClass: { popup: "custom-swal-popup" } });
+
+  const confirmRes = await Swal.fire({
+    title: "確認送出補打卡？",
+    html: `<div style="text-align:left;font-size:19px;">
+      <div><b>類別：</b>${escapeHtml(selectedMakeupStatus)}</div>
+      <div><b>時間：</b>${normalizeDateSlash(mDate)} ${escapeHtml(mTime)}</div>
+      <div><b>原因：</b>${mReason ? escapeHtml(mReason) : "無"}</div>
+    </div>`,
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonText: "確認送出",
+    cancelButtonText: "返回修改",
+    confirmButtonColor: "#16a34a",
+    customClass: { popup: "custom-swal-popup" }
+  });
+  if (!confirmRes.isConfirmed) return;
+
   isSubmittingMakeup = true;
-
   const btn = document.getElementById("btnSubmitMakeup");
+  btn.disabled = true;
+  btn.textContent = "送出處理中...";
+  Swal.fire({ title: "正在寫入補打卡...", allowOutsideClick: false, customClass: { popup: "custom-swal-popup" }, didOpen: () => Swal.showLoading() });
+
   try {
-    await ensureSwal(2500);
-    const mDate = document.getElementById("makeupDate").value;
-    const mTime = document.getElementById("makeupTime").value;
-    const mReason = document.getElementById("makeupReason").value.trim();
-    const today = toLocalDateInput();
-
-    if (!userId) return Swal.fire({ icon: "warning", title: "尚未取得使用者身分", text: "請重新整理或於 LINE 中開啟", customClass: { popup: "custom-swal-popup" } });
-    if (!mDate || !mTime) return Swal.fire({ icon: "warning", title: "資料不完整", text: "請填寫完整補打卡日期與時間", customClass: { popup: "custom-swal-popup" } });
-    if (mDate > today) return Swal.fire({ icon: "warning", title: "日期無效", text: "補打卡日期不可超過今日", customClass: { popup: "custom-swal-popup" } });
-
-    const confirmRes = await Swal.fire({
-      title: "確認送出補打卡？",
-      html: `<div style="text-align:left;font-size:19px;">
-        <div><b>類別：</b>${escapeHtml(selectedMakeupStatus)}</div>
-        <div><b>時間：</b>${normalizeDateSlash(mDate)} ${escapeHtml(mTime)}</div>
-        <div><b>原因：</b>${mReason ? escapeHtml(mReason) : "無"}</div>
-      </div>`,
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "確認送出",
-      cancelButtonText: "返回修改",
-      confirmButtonColor: "#16a34a",
-      customClass: { popup: "custom-swal-popup" }
-    });
-    if (!confirmRes.isConfirmed) return;
-
-    btn.disabled = true;
-    btn.textContent = "送出處理中...";
-    Swal.fire({ title: "正在寫入補打卡...", allowOutsideClick: false, customClass: { popup: "custom-swal-popup" }, didOpen: () => Swal.showLoading() });
-
     const res = await fetch(MAKEUP_API, {
       method: "POST",
       body: JSON.stringify({
@@ -3482,7 +3010,6 @@ document.getElementById("btnSubmitMakeup").addEventListener("click", async () =>
 ========================================================= */
 let salaryCheckedOnce = false;
 let salaryUnlocked = false;
-let isQueryingSalary = false;
 let currentSalarySub = "home";
 let salaryMasked = false;
 let lastSalaryUid = "";
@@ -3703,15 +3230,12 @@ function renderSalaryDashboard() {
 }
 
 async function querySalary(silent = false) {
-  if (isQueryingSalary) return;
   const uid = silent ? lastSalaryUid : document.getElementById("salaryUid").value.trim();
   if (!uid) {
-    await ensureSwal(2500);
     Swal.fire({ icon: "warning", title: "請輸入查詢代碼", customClass: { popup: "custom-swal-popup" } });
     return;
   }
 
-  isQueryingSalary = true;
   const btn = document.getElementById("salaryQueryBtn");
   if (!silent) {
     btn.disabled = true;
@@ -3719,9 +3243,13 @@ async function querySalary(silent = false) {
   }
 
   try {
-    await ensureSwal(2500);
     const res = await fetch(`${SALARY_API}?uid=${encodeURIComponent(uid)}&lineid=${encodeURIComponent(userId)}`);
     const data = await res.json();
+
+    if (!silent) {
+      btn.disabled = false;
+      btn.innerText = "解鎖查詢薪資明細";
+    }
 
     if (!data || data.length <= 1) {
       if (!silent) {
@@ -3816,146 +3344,74 @@ async function querySalary(silent = false) {
   } catch (err) {
     console.error(err);
     if (!silent) {
-      Swal.fire({ icon: "error", title: "系統連線失敗", text: "請稍後再試", customClass: { popup: "custom-swal-popup" } });
-    }
-  } finally {
-    isQueryingSalary = false;
-    if (!silent) {
       btn.disabled = false;
       btn.innerText = "解鎖查詢薪資明細";
+      Swal.fire({ icon: "error", title: "系統連線失敗", text: "請稍後再試", customClass: { popup: "custom-swal-popup" } });
     }
   }
 }
 
 /* =========================================================
-   視窗切換與網路異動自動刷新（背景停止 GPS 省電）
+   統一初始化（平行啟動 GPS + IP + LIFF + 四大系統預載）
 ========================================================= */
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") {
-    stopGPSWatcher();
-    return;
-  }
-  if (document.visibilityState === "visible" && userId && !isSubmittingClock) {
-    if ((Date.now() - lastStatusEvalTs) > 3000) {
-      preloadIP(true);
-    }
-    const ip = getIP();
-    if (!checkCompanyLocal(null, null, ip).ipMatched) {
-      startGPSWatcher();
-    }
-  }
-});
-
-window.addEventListener("online", () => {
-  if (userId && !isSubmittingClock) preloadIP(true);
-});
-
-const netConn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-if (netConn && typeof netConn.addEventListener === "function") {
-  netConn.addEventListener("change", () => {
-    if (userId && !isSubmittingClock) preloadIP(true);
-  });
-}
-
-/* =========================================================
-   統一初始化（零阻塞秒開 + 優先載入打卡主系統）
-========================================================= */
-function applyProfileUI(name, pictureUrl, uid, persist = true) {
+function applyProfileUI(name, pictureUrl, uid) {
   userId = uid;
   userName = name || "員工";
   userInfoEl.textContent = `${userName} 您好`;
 
   if (pictureUrl) {
-    const prevPic = localStorage.getItem("cached_clock_pictureUrl");
-    if (!persist || prevPic !== pictureUrl || !userAvatarEl.querySelector("img")) {
-      userAvatarEl.innerHTML = `<img src="${escapeHtml(pictureUrl)}" alt="avatar">`;
-    }
-  } else if (userName && !userAvatarEl.querySelector("img")) {
+    userAvatarEl.innerHTML = `<img src="${escapeHtml(pictureUrl)}" alt="avatar">`;
+  } else if (userName) {
     userAvatarEl.textContent = escapeHtml(userName.charAt(0));
   }
 
-  if (persist) {
-    try {
-      localStorage.setItem("cached_clock_userId", userId);
-      localStorage.setItem("cached_clock_userName", userName);
-      if (pictureUrl) localStorage.setItem("cached_clock_pictureUrl", pictureUrl);
-    } catch (_) {}
-  }
-
   isManager = MANAGERS.includes(userId);
-  btnApproveEl.style.display = isManager ? "block" : "none";
-}
-
-function scheduleSecondaryModulesPreload() {
-  // 錯開 250ms 載入其他模組，不與打卡主頁搶佔 GAS 連線池
-  setTimeout(() => {
-    if (!userId) return;
-    Promise.allSettled([
-      refreshLeaveData(),
-      loadMakeupAll(),
-      checkSalaryAccess()
-    ]);
-  }, 250);
+  document.getElementById("btnApprove").style.display = isManager ? "block" : "none";
 }
 
 async function bootstrap() {
-  // 1. 第一時間載入本地快取（人員、當日打卡紀錄、請假紀錄）並同步競速 IP
-  loadClockUserFromCache();
+  initGPSWatcher();
+  preloadIP();
+  evaluateLocalStatus();
   renderLeaveAll();
 
-  const cachedUid = userId;
-  const ipPromise = preloadIP(false);
-
-  // 若未命中公司 IP，預先起跑快速 GPS 定位
-  ipPromise.then(ip => {
-    if (!checkCompanyLocal(null, null, ip).ipMatched) {
-      startGPSWatcher();
-    }
-  });
-
-  // 2. 若有快取 userId，立刻同時喚醒並更新打卡核心資料（不等 liff.init）
-  let earlyClockInitPromise = null;
-  if (cachedUid) {
-    evaluateLocalStatus();
-    earlyClockInitPromise = loadInitAppData(cachedUid);
-  } else {
-    fetch(`${CLOCK_API}?ping=1`, { cache: "no-store" }).catch(() => {});
-  }
-
   try {
-    await initLiffOnce();
+    await liff.init({ liffId: LIFF_ID });
     if (!liff.isLoggedIn()) {
       await liff.login();
       return;
     }
 
-    precheckChatWritePermission();
-
     let decoded = null;
     try { decoded = liff.getDecodedIDToken(); } catch (_) {}
 
+    let initPromise = null;
     if (decoded && decoded.sub) {
-      const uidChanged = cachedUid !== decoded.sub;
-      applyProfileUI(decoded.name, decoded.picture, decoded.sub, true);
-      if (uidChanged || !earlyClockInitPromise) {
-        earlyClockInitPromise = loadInitAppData(decoded.sub);
-      }
+      applyProfileUI(decoded.name, decoded.picture, decoded.sub);
+      initPromise = Promise.allSettled([
+        loadInitAppData(decoded.sub),
+        refreshLeaveData(),
+        loadMakeupAll(),
+        checkSalaryAccess()
+      ]);
     }
 
-    const [profile] = await Promise.all([liff.getProfile(), ipPromise]);
-    const finalUidChanged = cachedUid !== profile.userId && (!decoded || decoded.sub !== profile.userId);
-    applyProfileUI(profile.displayName, profile.pictureUrl, profile.userId, true);
+    const profile = await liff.getProfile();
+    applyProfileUI(profile.displayName, profile.pictureUrl, profile.userId);
 
-    if (finalUidChanged || !earlyClockInitPromise) {
-      await loadInitAppData(profile.userId);
+    if (!initPromise) {
+      await Promise.allSettled([
+        loadInitAppData(profile.userId),
+        refreshLeaveData(),
+        loadMakeupAll(),
+        checkSalaryAccess()
+      ]);
     } else {
-      await earlyClockInitPromise;
+      await initPromise;
     }
-
-    scheduleSecondaryModulesPreload();
   } catch (error) {
     console.error("初始化失敗:", error);
-    if (!userId) userInfoEl.textContent = "請於 LINE 開啟";
+    userInfoEl.textContent = "請於 LINE 開啟";
   }
 }
 
@@ -3963,6 +3419,12 @@ bootstrap();
 </script>
 </body>
 </html>
+
+
+
+
+
+
 
 
 
